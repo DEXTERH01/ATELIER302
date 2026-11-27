@@ -13,6 +13,7 @@ vi.mock('../api/perfilApi', () => ({ obtenerPerfil: vi.fn(), actualizarPerfil: v
 const usuario = {
   id: 'usuario-1', correo: 'cliente@atelier.pe', nombres: 'Ana', apellidos: 'Rojas',
   telefono: '999111222', rol: 'CLIENTE', activo: true, ultimoAcceso: null,
+  correoPendiente: false, correoVerificadoEn: null,
 };
 
 describe('ProfilePage', () => {

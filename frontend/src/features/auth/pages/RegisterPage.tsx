@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FormField } from '../../../components/ui/FormField';
 import { useAuth } from '../AuthContext';
@@ -8,6 +9,7 @@ import { AuthCard } from './LoginPage';
 export function RegisterPage() {
   const auth = useAuth();
   const nav = useNavigate();
+  const [pendiente, setPendiente] = useState(false);
   const {
     register,
     handleSubmit,
@@ -19,8 +21,9 @@ export function RegisterPage() {
   });
   const submit = handleSubmit(async (v) => {
     try {
-      await auth.register(v);
-      nav('/dashboard');
+      const result = await auth.register(v);
+      if (result === 'pending') setPendiente(true);
+      else nav('/dashboard');
     } catch {
       setError('root', {
         message: 'No pudimos completar el registro; revisa si el correo o documento ya existe',
@@ -29,6 +32,10 @@ export function RegisterPage() {
   });
   return (
     <AuthCard title="Registro de cliente">
+      {pendiente ? <div role="status" className="grid gap-3 text-sm">
+        <p>Enviamos un enlace de confirmación a tu correo. Abre el mensaje y confirma la cuenta antes de iniciar sesión.</p>
+        <a className="font-semibold text-atelier-accent underline" href="/verificar-correo">Reenviar enlace</a>
+      </div> :
       <form onSubmit={submit} className="grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Nombres" error={errors.nombres?.message} {...register('nombres')} />
@@ -83,6 +90,7 @@ export function RegisterPage() {
           {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
         </button>
       </form>
+      }
     </AuthCard>
   );
 }

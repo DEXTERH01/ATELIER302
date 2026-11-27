@@ -4,13 +4,16 @@ Prefijo: `/api/v1`. JSON salvo cargas multipart. Fechas ISO 8601 y errores unifo
 
 ## Autenticación
 
-- `POST /auth/register-client`: registra siempre un usuario `CLIENTE`, crea su perfil y abre sesión.
+- `POST /auth/register-client`: registra siempre un usuario `CLIENTE` y crea su perfil. Con verificación activa devuelve `202` sin sesión; tras confirmar el correo se usa `/auth/login`. Con verificación desactivada conserva la respuesta de sesión `201`.
+- `POST /auth/verify-email`: recibe `{ "token": "..." }`, confirma un enlace válido una sola vez y devuelve `200`. Un enlace inválido o vencido devuelve `422`.
+- `POST /auth/resend-verification`: recibe `{ "correo": "..." }` y devuelve siempre `202`; si la cuenta está pendiente y pasó el intervalo mínimo, envía otro enlace.
 - `POST /auth/login`: abre sesión y establece la cookie de refresh.
 - `POST /auth/refresh`: rota la cookie y entrega un access token.
 - `POST /auth/logout`: revoca la familia y elimina la cookie.
 - `GET /auth/me`: devuelve el usuario autenticado.
 
 La contraseña de registro exige 12-72 caracteres, mayúscula, minúscula, número, símbolo y ausencia de espacios. El cuerpo de registro no incluye rol.
+Con verificación activa, las cuentas creadas por `POST /usuarios` también quedan pendientes. `correoPendiente` y `correoVerificadoEn` se devuelven en las respuestas administrativas y de perfil. Las cuentas existentes antes de V10 conservan el acceso y no se marcan como verificadas automáticamente.
 
 ## Usuarios, clientes y empleados
 

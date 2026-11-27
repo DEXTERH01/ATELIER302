@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react';
 import { ProtectedRoute } from './router/ProtectedRoute';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
+import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
 import { AppShell } from '../components/layout/AppShell';
 import { AboutPage, ContactPage, HomePage, PublicLayout, ServicesPage } from '../features/publico/pages/PublicPages';
 const DashboardPage = lazy(() =>
@@ -53,6 +54,7 @@ export function App() {
         </Route>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />
+        <Route path="/verificar-correo" element={<VerifyEmailPage />} />
         <Route
           element={
             <ProtectedRoute>

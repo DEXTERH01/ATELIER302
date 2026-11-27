@@ -10,14 +10,14 @@ La migración sustituye únicamente el alojamiento del frontend. Render continua
 
 ## Estado general
 
-El flujo principal está implementado. QA-01 quedó resuelta en código y quedan dos brechas de validación para el cierre (QA-02 y QA-03). La transición a cuentas reales incorpora SEC-01 como trabajo de seguridad pendiente.
+El flujo principal está implementado. QA-01 quedó resuelta en código y quedan dos brechas de validación para el cierre (QA-02 y QA-03). SEC-01 está implementada en código y pendiente de configurar y comprobar con un remitente SMTP real.
 
 | Área | Estado actual | Evidencia o consideración |
 |---|---|---|
 | Backend Spring Boot | Implementado y compilable | Java 21; `mvnw verify` completado localmente |
-| Pruebas backend | 73 aprobadas | `mvnw verify`: 75 ejecutadas, 2 Flyway omitidas localmente por falta de Docker |
-| Frontend React/Vite | Implementado y compilable | Lint, build de producción y 28 pruebas Vitest aprobadas con `vmThreads` |
-| Base de datos | Implementada | Migraciones Flyway V1–V9 y semilla académica |
+| Pruebas backend | 83 aprobadas | `mvnw verify`: 85 ejecutadas, 2 Flyway omitidas localmente por falta de Docker |
+| Frontend React/Vite | Implementado y compilable | Lint, build de producción y 31 pruebas Vitest aprobadas con `vmThreads` |
+| Base de datos | Implementada | Migraciones Flyway V1–V10 y semilla académica |
 | Archivos | Implementado | Integración Cloudinary para documentos, propuestas y comprobantes |
 | Infraestructura actual | Migración confirmada por el equipo | Cloudflare Pages + Render + Supabase; estado de retiro de Netlify por confirmar |
 | Infraestructura objetivo | Validada por el equipo | Cloudflare Pages + Pages Function, conservando Render y Supabase |
@@ -54,7 +54,7 @@ El flujo principal está implementado. QA-01 quedó resuelta en código y quedan
 | QA-01 | Resuelta en código | Cobertura frontend ampliada | Rutas y roles, formularios de proyecto, cotización, comprobante, propuesta y trámite; pagos, mutaciones y estados de carga, vacío y error probados |
 | QA-02 | Alta | Falta validación integral registrada | Evidencia del recorrido completo con los cuatro roles |
 | QA-03 | Media | Migraciones no verificadas localmente con PostgreSQL real | Testcontainers ejecutado en Docker o CI y resultado conservado |
-| SEC-01 | Alta antes de ampliar usuarios reales | Correo sin verificación de propiedad | Envío y confirmación con token de un solo uso antes de activar cuentas nuevas; transición segura para las existentes |
+| SEC-01 | Resuelta en código; pendiente SMTP y prueba desplegada | Correo sin verificación de propiedad | Token de un solo uso, hash, vencimiento, reenvío limitado y cuentas nuevas pendientes; activar `EMAIL_VERIFICATION_ENABLED` tras configurar el remitente |
 
 La pasarela de pago real, bancos, municipalidades, WhatsApp/SMS, firma digital y aplicación móvil permanecen fuera del alcance de esta versión.
 
@@ -155,5 +155,5 @@ La versión se considera terminada cuando:
 ## Orden inmediato recomendado
 
 1. Desplegar y validar perfil, gestión administrativa, sitio institucional, reportes, notificaciones y listados implementados en código.
-2. Completar QA-02 y QA-03; QA-01 tiene 28 pruebas frontend aprobadas.
+2. Completar QA-02 y QA-03; QA-01 tiene 31 pruebas frontend aprobadas.
 3. Confirmar y documentar el retiro de Netlify después del periodo de observación.

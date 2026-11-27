@@ -28,7 +28,7 @@ export function UsersPage() {
     setAviso(mensaje);
     await qc.invalidateQueries({ queryKey: ['usuarios'] });
   };
-  const crear = useMutation({ mutationFn: crearUsuario, onSuccess: () => cerrar('Usuario creado.') });
+  const crear = useMutation({ mutationFn: crearUsuario, onSuccess: (nuevo) => cerrar(nuevo.correoPendiente ? 'Usuario creado. Debe confirmar su correo antes de ingresar.' : 'Usuario creado.') });
   const editar = useMutation({
     mutationFn: ({ id, input }: { id: string; input: ActualizarUsuario }) => actualizarUsuario(id, input),
     onSuccess: (actualizado) => {
@@ -103,7 +103,7 @@ export function UsersPage() {
           <thead className="bg-atelier-paper"><tr><th className="p-4">Usuario</th><th className="p-4">Rol</th><th className="p-4">Estado</th><th className="p-4">Acciones</th></tr></thead>
           <tbody className="divide-y divide-atelier-stone">{datos.data?.contenido.map((u) => <tr key={u.id}>
             <td className="p-4"><strong>{u.nombres} {u.apellidos}</strong><br /><span className="text-xs text-neutral-500">{u.correo}</span></td>
-            <td className="p-4">{u.rol}</td><td className="p-4">{u.activo ? 'Activo' : 'Inactivo'}</td>
+            <td className="p-4">{u.rol}</td><td className="p-4">{!u.activo ? 'Inactivo' : u.correoPendiente ? 'Correo pendiente' : 'Activo'}</td>
             <td className="p-4"><div className="flex gap-2">
               <button className="rounded-md border border-atelier-stone px-3 py-2 font-medium" onClick={() => abrir({ tipo: 'editar', usuario: u })}>Editar</button>
               <button disabled={estado.isPending || (u.id === sesion?.id && u.activo)} title={u.id === sesion?.id && u.activo ? 'No puedes desactivar tu propia cuenta' : undefined} className="rounded-md border border-atelier-stone px-3 py-2 font-medium disabled:opacity-50" onClick={() => estado.mutate({ id: u.id, activo: !u.activo })}>{u.activo ? 'Desactivar' : 'Activar'}</button>

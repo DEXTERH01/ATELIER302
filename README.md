@@ -15,7 +15,7 @@ La configuración de Cloudflare Pages y su lista de comprobación están en
 [docs/despliegue-cloudflare-pages.md](docs/despliegue-cloudflare-pages.md). El retiro definitivo de
 Netlify debe confirmarse antes de documentarlo como completado.
 
-La transición de cuentas ficticias a cuentas reales y el diseño de verificación de correo están en
+La transición de cuentas ficticias a cuentas reales y la activación de la verificación de correo están en
 [docs/transicion-cuentas-reales.md](docs/transicion-cuentas-reales.md).
 
 ## Requisitos
@@ -69,7 +69,7 @@ No uses estas credenciales ni la migración demo en producción.
 ## Base académica completa en Supabase
 
 El archivo `database/02_datos_demo_supabase.sql` carga una demostración integral sobre una
-base que ya tenga aplicadas las migraciones Flyway V1 a V9. Todos sus datos personales,
+base que ya tenga aplicadas las migraciones Flyway V1 a V10. Todos sus datos personales,
 documentos y operaciones son sintéticos. La contraseña común es `AtelierDemo2026!`.
 
 | Rol | Correo principal |
@@ -82,7 +82,7 @@ documentos y operaciones son sintéticos. La contraseña común es `AtelierDemo2
 
 La semilla incluye más especialistas y clientes, 17 proyectos distribuidos por todos los
 estados, y sus relaciones comerciales, técnicas, documentales y de trámite. Se ejecuta una
-sola vez desde **Supabase > SQL Editor** después de confirmar que Render arrancó con V9.
+sola vez desde **Supabase > SQL Editor** después de confirmar que Render arrancó con V10.
 
 ### Vaciar y reconstruir la base académica
 
@@ -98,11 +98,12 @@ grant usage on schema public to anon, authenticated;
 ```
 
 Después ejecuta **Manual Deploy > Deploy latest commit** en Render. Flyway recreará V1 a
-V9. Cuando `/actuator/health` responda `UP`, ejecuta
+V10. Cuando `/actuator/health` responda `UP`, ejecuta
 `database/02_datos_demo_supabase.sql` completo en SQL Editor.
 
 Los correos `@atelier.demo` son identificadores de acceso y no buzones. Java acepta direcciones
-Gmail: actualmente solo valida su formato. La plataforma aún no comprueba la propiedad del buzón.
+Gmail. La verificación de propiedad para cuentas nuevas se activa en Render mediante SMTP y
+`EMAIL_VERIFICATION_ENABLED=true`; consulta la guía de transición antes de activarla.
 
 ## Verificar la sesión
 

@@ -4,7 +4,9 @@ ATELIER Gestión Digital es un monolito modular con una SPA React/TypeScript y u
 
 La autorización se aplica en Spring Security y en los servicios de negocio. RLS no se usa como frontera de autorización en esta versión: el usuario de conexión de Render debe ser propietario de las tablas o tener permisos equivalentes para migraciones y operaciones de la aplicación.
 
-El access token JWT es breve y vive en memoria. El refresh token es opaco, rotativo y se guarda como cookie de primera parte; la base conserva solo SHA-256. Cloudflare Pages, Netlify y Vite redirigen `/api` para conservar el comportamiento de la cookie. Pages se prepara en paralelo y Netlify permanece como respaldo hasta completar la validación y el cambio definitivo.
+El access token JWT es breve y vive en memoria. El refresh token es opaco, rotativo y se guarda como cookie de primera parte; la base conserva solo SHA-256. Cloudflare Pages y Vite redirigen `/api` para conservar el comportamiento de la cookie. El estado de retiro de Netlify aún debe confirmarse.
+
+La verificación de correo de cuentas nuevas se habilita con `EMAIL_VERIFICATION_ENABLED` después de configurar SMTP en Render. V10 añade una marca de verificación requerida por usuario y guarda únicamente el SHA-256 de un token aleatorio con vencimiento; la confirmación consume el token con bloqueo de fila. Registro de cliente y alta administrativa no permiten iniciar sesión mientras la cuenta está pendiente. Las cuentas existentes continúan funcionando durante la transición y no se declaran verificadas sin prueba de control del buzón.
 
 Los PDF y demás documentos se suben mediante el adaptador Cloudinary con `resource_type=auto` (o `raw` si el proveedor lo requiere). Siempre se persisten `secure_url`, `public_id`, MIME, tamaño y categoría. El adaptador compensará una carga si falla la transacción.
 

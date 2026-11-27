@@ -98,6 +98,8 @@ export interface Usuario {
   rol: string;
   activo: boolean;
   ultimoAcceso: string | null;
+  correoPendiente: boolean;
+  correoVerificadoEn: string | null;
 }
 export type EstadoCotizacion = 'BORRADOR' | 'ENVIADA' | 'ACEPTADA' | 'RECHAZADA' | 'VENCIDA' | 'ANULADA';
 export type TipoCotizacion = 'INICIAL' | 'ADICIONAL';

@@ -13,4 +13,6 @@ public final class AuthDtos {
     @NotBlank @Size(max=20) String numeroDocumento,@Size(max=180) String razonSocial,@Size(max=250) String direccion,@Size(max=100) String distrito) {}
   public record UsuarioResponse(UUID id,String correo,String nombreCompleto,String rol) {}
   public record AuthResponse(String accessToken,String tokenType,long expiresIn,UsuarioResponse usuario) {}
+  public record VerifyEmailRequest(@NotBlank @Size(max=200) String token) {}
+  public record ResendVerificationRequest(@NotBlank @Email @Size(max=150) String correo) {}
 }

@@ -23,6 +23,8 @@ export function LoginPage() {
       const status = axios.isAxiosError(error) ? error.response?.status : undefined;
       const message = status === 401
         ? 'Correo o contraseña incorrectos'
+        : status === 422
+          ? 'Confirma tu correo antes de ingresar. Puedes reenviar el enlace abajo.'
         : status === 403
           ? 'El servidor rechazó la solicitud. Verifica la configuración de acceso.'
           : 'No fue posible conectar con el servidor. Intenta nuevamente en unos instantes.';
@@ -63,6 +65,7 @@ export function LoginPage() {
             Crear cuenta de cliente
           </Link>
         </p>
+        <Link className="text-sm font-semibold text-atelier-accent underline" to="/verificar-correo">¿Necesitas reenviar la confirmación?</Link>
       </form>
     </AuthCard>
   );

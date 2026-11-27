@@ -19,9 +19,17 @@ export async function login(input: LoginInput) {
   return data;
 }
 export async function registerClient(input: RegisterInput) {
-  const { data } = await api.post<AuthResponse>('/auth/register-client', input);
+  const response = await api.post<AuthResponse | { mensaje: string }>('/auth/register-client', input);
+  if (response.status === 202) return { pendiente: true as const };
+  const data = response.data as AuthResponse;
   tokenStore.set(data.accessToken);
-  return data;
+  return { pendiente: false as const, usuario: data.usuario };
+}
+export async function verifyEmail(token: string) {
+  await api.post('/auth/verify-email', { token });
+}
+export async function resendVerification(correo: string) {
+  await api.post('/auth/resend-verification', { correo });
 }
 export async function restoreSession() {
   await refreshAccessToken();

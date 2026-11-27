@@ -106,7 +106,7 @@ erDiagram
 
 1. Conectar Render a una base Supabase vacía mediante `DATABASE_URL`,
    `DATABASE_USERNAME` y `DATABASE_PASSWORD`.
-2. Dejar que Flyway aplique las migraciones ejecutables V1 a V9. El archivo
+2. Dejar que Flyway aplique las migraciones ejecutables V1 a V10. El archivo
    `01_supabase_postgresql.sql` se conserva como snapshot académico y no debe ejecutarse
    adicionalmente sobre una base administrada por Flyway.
 3. Abrir SQL Editor y ejecutar `02_datos_demo_supabase.sql` únicamente si se requieren

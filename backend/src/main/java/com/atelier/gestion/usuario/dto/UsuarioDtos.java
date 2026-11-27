@@ -12,5 +12,5 @@ public final class UsuarioDtos {
     @NotBlank @Pattern(regexp="ADMINISTRADOR|ENCARGADO|ESPECIALISTA") String rol) {}
   public record Actualizar(@NotBlank @Size(max=100) String nombres,@NotBlank @Size(max=120) String apellidos,@Size(max=20) String telefono) {}
   public record CambiarEstado(boolean activo) {}
-  public record Respuesta(UUID id,String correo,String nombres,String apellidos,String telefono,String rol,boolean activo,OffsetDateTime ultimoAcceso) {}
+  public record Respuesta(UUID id,String correo,String nombres,String apellidos,String telefono,String rol,boolean activo,OffsetDateTime ultimoAcceso,boolean correoPendiente,OffsetDateTime correoVerificadoEn) {}
 }
