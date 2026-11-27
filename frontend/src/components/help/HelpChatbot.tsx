@@ -1,4 +1,4 @@
-import { MessageCircle, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { EyeOff, MessageCircle, RotateCcw, Send, Sparkles, X } from 'lucide-react';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { consultarAsistente, type MensajeAsistente } from '../../features/asistente/api/asistenteApi';
@@ -99,6 +99,23 @@ const ROUTE_HELP: Record<string, string> = {
 };
 
 let messageSequence = 1;
+const GREETING_COUNT_KEY = 'atelier-assistant-greetings';
+
+function greetingCount() {
+  try {
+    return Number(window.sessionStorage.getItem(GREETING_COUNT_KEY) ?? '0');
+  } catch {
+    return 0;
+  }
+}
+
+function saveGreetingCount(count: number) {
+  try {
+    window.sessionStorage.setItem(GREETING_COUNT_KEY, String(count));
+  } catch {
+    // El saludo sigue siendo opcional aunque el navegador bloquee sessionStorage.
+  }
+}
 
 export function HelpChatbot() {
   const { usuario } = useAuth();
@@ -107,6 +124,9 @@ export function HelpChatbot() {
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
+  const [docked, setDocked] = useState(false);
+  const [greetingVisible, setGreetingVisible] = useState(false);
+  const [greetingCycle, setGreetingCycle] = useState(0);
   const listEndRef = useRef<HTMLDivElement>(null);
 
   const quickAnswers = useMemo(() => QUICK_ANSWERS.filter((item) => {
@@ -126,6 +146,27 @@ export function HelpChatbot() {
   useEffect(() => {
     listEndRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
   }, [messages, loading]);
+
+  useEffect(() => {
+    if (open || docked) return;
+    const count = greetingCount();
+    if (count >= 2) return;
+
+    let hideTimer: number | undefined;
+    const showTimer = window.setTimeout(() => {
+      setGreetingVisible(true);
+      saveGreetingCount(count + 1);
+      hideTimer = window.setTimeout(() => {
+        setGreetingVisible(false);
+        setGreetingCycle((current) => current + 1);
+      }, 6_500);
+    }, count === 0 ? 7_000 : 120_000);
+
+    return () => {
+      window.clearTimeout(showTimer);
+      if (hideTimer) window.clearTimeout(hideTimer);
+    };
+  }, [docked, greetingCycle, open]);
 
   function appendMessage(message: Omit<ChatMessage, 'id'>) {
     setMessages((current) => [...current, { ...message, id: ++messageSequence }]);
@@ -181,22 +222,52 @@ export function HelpChatbot() {
     setQuestion('');
   }
 
+  function openAssistant() {
+    setGreetingVisible(false);
+    setDocked(false);
+    setOpen(true);
+  }
+
+  function dismissGreeting() {
+    setGreetingVisible(false);
+    setGreetingCycle((current) => current + 1);
+  }
+
+  function hideAssistant() {
+    setGreetingVisible(false);
+    setOpen(false);
+    setDocked(true);
+  }
+
   return (
     <>
-      {!open && (
-        <div className="fixed bottom-4 right-4 z-50 flex items-end gap-2 sm:bottom-6 sm:right-6">
-          <span className="assistant-nudge mb-2 hidden rounded-full border border-atelier-stone bg-white px-4 py-2 text-sm font-semibold text-atelier-ink shadow-lg sm:block">¿Te ayudo?</span>
-          <button type="button" onClick={() => setOpen(true)} className="assistant-launcher relative grid size-16 place-items-center rounded-full border-2 border-white bg-atelier-ink shadow-[0_16px_35px_rgba(41,39,36,.3)] transition-transform hover:scale-105" aria-label="Abrir asistente de ayuda">
-            <AtelierAssistantAvatar className="size-14" />
+      {docked && !open && (
+        <button type="button" onClick={openAssistant} className="assistant-dock fixed bottom-24 right-0 z-50 grid h-12 w-9 place-items-center rounded-l-full border border-r-0 border-atelier-stone bg-white text-atelier-accent shadow-lg transition-[width] hover:w-12 sm:bottom-28" aria-label="Mostrar asistente de ayuda">
+          <MessageCircle size={19} aria-hidden="true" />
+        </button>
+      )}
+
+      {!open && !docked && (
+        <div className="fixed bottom-3 right-3 z-50 flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 sm:bottom-6 sm:right-6">
+          {greetingVisible && (
+            <div className="assistant-greeting relative max-w-[min(280px,calc(100vw-2rem))] rounded-[1.5rem] rounded-br-md border border-atelier-stone bg-white p-4 pr-11 text-atelier-ink shadow-[0_16px_45px_rgba(41,39,36,.18)]" role="status">
+              <button type="button" onClick={dismissGreeting} className="absolute right-2 top-2 grid size-9 place-items-center rounded-full text-neutral-500 hover:bg-atelier-paper" aria-label="Ocultar saludo"><X size={17} /></button>
+              <p className="font-semibold">Hola, soy Lía</p>
+              <p className="mt-1 text-sm leading-relaxed text-neutral-600">Estoy por aquí si necesitas ubicar el siguiente paso de tu proyecto.</p>
+            </div>
+          )}
+          <button type="button" onClick={openAssistant} className="assistant-launcher relative grid size-13 place-items-center rounded-full border-2 border-white bg-atelier-ink shadow-[0_12px_28px_rgba(41,39,36,.26)] transition-transform hover:scale-105 sm:size-16" aria-label="Abrir asistente de ayuda">
+            <AtelierAssistantAvatar className="size-11 sm:size-14" />
             <span className="absolute -right-1 -top-1 grid size-6 place-items-center rounded-full bg-atelier-accent text-white"><MessageCircle size={14} aria-hidden="true" /></span>
           </button>
         </div>
       )}
 
       {open && (
-        <section className="assistant-panel fixed inset-x-3 bottom-3 z-50 flex max-h-[calc(100svh-1.5rem)] min-h-[min(620px,calc(100svh-1.5rem))] flex-col overflow-hidden rounded-[1.5rem] border border-atelier-stone bg-white shadow-[0_28px_80px_rgba(41,39,36,.3)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[min(680px,calc(100svh-3rem))] sm:min-h-0 sm:w-[400px]" role="dialog" aria-modal="false" aria-label="Asistente de ayuda Lía">
-          <header className="relative overflow-hidden bg-atelier-ink px-5 pb-5 pt-4 text-white">
+        <section className="assistant-panel fixed inset-x-2 bottom-2 z-50 flex h-[min(72svh,620px)] min-h-[360px] flex-col overflow-hidden rounded-[2rem] border border-atelier-stone bg-white shadow-[0_28px_80px_rgba(41,39,36,.28)] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:h-[min(680px,calc(100svh-3rem))] sm:min-h-0 sm:w-[400px]" role="dialog" aria-modal="false" aria-label="Asistente de ayuda Lía">
+          <header className="relative overflow-hidden rounded-b-[2rem] bg-atelier-ink px-5 pb-6 pt-4 text-white">
             <div className="assistant-header-grid absolute inset-0 opacity-30" aria-hidden="true" />
+            <div className="absolute -right-8 -top-12 size-32 rounded-full bg-atelier-accent/35 blur-2xl" aria-hidden="true" />
             <div className="relative flex items-center gap-3">
               <AtelierAssistantAvatar className="size-14 shrink-0 assistant-avatar" />
               <div className="min-w-0 flex-1"><p className="flex items-center gap-2 text-lg font-semibold">Lía <Sparkles size={16} className="text-[#d9a58f]" aria-hidden="true" /></p><p className="text-sm text-white/70">Asistente de ATELIER 302</p></div>
@@ -205,11 +276,11 @@ export function HelpChatbot() {
             </div>
           </header>
 
-          <div className="flex-1 overflow-y-auto bg-[#faf8f3] px-4 py-5" aria-live="polite">
+          <div className="flex-1 overflow-y-auto bg-[radial-gradient(circle_at_top_left,#fff_0,#faf8f3_52%)] px-4 py-5" aria-live="polite">
             <div className="grid gap-4">
               {messages.map((message) => (
                 <div key={message.id} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[88%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${message.role === 'user' ? 'rounded-br-md bg-atelier-ink text-white' : 'rounded-bl-md border border-atelier-stone bg-white text-atelier-ink shadow-sm'}`}>
+                  <div className={`max-w-[88%] rounded-[1.35rem] px-4 py-3 text-[15px] leading-relaxed ${message.role === 'user' ? 'rounded-br-md bg-atelier-ink text-white' : 'rounded-bl-md border border-atelier-stone bg-white text-atelier-ink shadow-sm'}`}>
                     <p className="whitespace-pre-line">{message.content}</p>
                     {message.action && <Link to={message.action.to} onClick={() => setOpen(false)} className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-atelier-paper px-3 py-2 text-sm font-semibold text-atelier-accent hover:bg-[#e7ded1]">{message.action.label}</Link>}
                   </div>
@@ -220,17 +291,18 @@ export function HelpChatbot() {
             </div>
           </div>
 
-          <div className="border-t border-atelier-stone bg-white px-4 pb-4 pt-3">
+          <div className="rounded-t-[1.75rem] border-t border-atelier-stone bg-white px-4 pb-3 pt-3 shadow-[0_-8px_30px_rgba(41,39,36,.04)]">
             <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
               {usuario && <button type="button" onClick={explainCurrentSection} className="min-h-10 shrink-0 rounded-full border border-atelier-stone px-3 text-sm font-medium hover:border-atelier-accent">Ayuda en esta sección</button>}
               {quickAnswers.map((item) => <button key={item.id} type="button" onClick={() => answerQuickly(item)} className="min-h-10 shrink-0 rounded-full border border-atelier-stone px-3 text-sm font-medium hover:border-atelier-accent">{item.label}</button>)}
             </div>
             <form onSubmit={(event) => void submit(event)} className="flex items-end gap-2">
               <label className="sr-only" htmlFor="assistant-question">Escribe tu pregunta</label>
-              <textarea id="assistant-question" value={question} onChange={(event) => setQuestion(event.target.value.slice(0, 600))} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} rows={1} maxLength={600} placeholder="Escribe tu pregunta…" className="max-h-28 min-h-12 flex-1 resize-none rounded-xl border border-atelier-stone bg-[#faf8f3] px-4 py-3 outline-none focus:border-atelier-accent" />
-              <button type="submit" disabled={!question.trim() || loading} className="grid size-12 shrink-0 place-items-center rounded-xl bg-atelier-accent text-white disabled:cursor-not-allowed disabled:opacity-45" aria-label="Enviar pregunta"><Send size={19} /></button>
+              <textarea id="assistant-question" value={question} onChange={(event) => setQuestion(event.target.value.slice(0, 600))} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} rows={1} maxLength={600} placeholder="Escribe tu pregunta…" className="max-h-28 min-h-12 flex-1 resize-none rounded-[1.25rem] border border-atelier-stone bg-[#faf8f3] px-4 py-3 outline-none focus:border-atelier-accent" />
+              <button type="submit" disabled={!question.trim() || loading} className="grid size-12 shrink-0 place-items-center rounded-full bg-atelier-accent text-white disabled:cursor-not-allowed disabled:opacity-45" aria-label="Enviar pregunta"><Send size={19} /></button>
             </form>
             <p className="mt-2 text-center text-xs text-neutral-500">No compartas contraseñas ni datos sensibles. La IA puede equivocarse.</p>
+            <button type="button" onClick={hideAssistant} className="mx-auto mt-1 flex min-h-9 items-center gap-2 rounded-full px-3 text-xs font-medium text-neutral-500 hover:bg-atelier-paper hover:text-atelier-ink"><EyeOff size={14} aria-hidden="true" />Ocultar por ahora</button>
           </div>
         </section>
       )}
