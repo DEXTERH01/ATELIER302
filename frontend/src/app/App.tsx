@@ -5,6 +5,7 @@ import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { VerifyEmailPage } from '../features/auth/pages/VerifyEmailPage';
 import { AppShell } from '../components/layout/AppShell';
+import { HelpChatbot } from '../components/help/HelpChatbot';
 import { AboutPage, ContactPage, HomePage, PublicLayout, ServicesPage } from '../features/publico/pages/PublicPages';
 const DashboardPage = lazy(() =>
   import('../features/dashboard/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
@@ -134,6 +135,7 @@ export function App() {
           }
         />
       </Routes>
+      <HelpChatbot />
     </Suspense>
   );
 }

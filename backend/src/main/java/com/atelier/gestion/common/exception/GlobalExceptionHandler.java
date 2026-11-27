@@ -1,5 +1,6 @@
 package com.atelier.gestion.common.exception;
 import com.atelier.gestion.common.api.ApiError;
+import com.atelier.gestion.asistente.exception.AsistenteException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -33,6 +34,7 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(MaxUploadSizeExceededException.class) ResponseEntity<ApiError> maxUpload(MaxUploadSizeExceededException ex,HttpServletRequest req){return response(HttpStatus.BAD_REQUEST,"INVALID_FILE","El archivo supera el tamaño máximo permitido",req,Map.of());}
   @ExceptionHandler({ConstraintViolationException.class,MethodArgumentTypeMismatchException.class,MissingServletRequestParameterException.class}) ResponseEntity<ApiError> invalidParameter(Exception ex,HttpServletRequest req){return response(HttpStatus.BAD_REQUEST,"VALIDATION_ERROR","La solicitud contiene parámetros inválidos",req,Map.of());}
   @ExceptionHandler(AccessDeniedException.class) ResponseEntity<ApiError> forbidden(AccessDeniedException ex,HttpServletRequest req){return response(HttpStatus.FORBIDDEN,"ACCESS_DENIED","No tiene permisos para realizar esta operación",req,Map.of());}
+  @ExceptionHandler(AsistenteException.class) ResponseEntity<ApiError> assistant(AsistenteException ex,HttpServletRequest req){return response(ex.status(),ex.code(),ex.getMessage(),req,Map.of());}
   @ExceptionHandler(Exception.class) ResponseEntity<ApiError> unexpected(Exception ex,HttpServletRequest req){log.error("Error no controlado",ex);return response(HttpStatus.INTERNAL_SERVER_ERROR,"INTERNAL_ERROR","Ocurrió un error interno",req,Map.of());}
   private ResponseEntity<ApiError> response(HttpStatus s,String c,String m,HttpServletRequest r,Map<String,String> f){return ResponseEntity.status(s).body(new ApiError(OffsetDateTime.now(LIMA),s.value(),c,m,r.getRequestURI(),MDC.get("correlationId"),f));}
 }

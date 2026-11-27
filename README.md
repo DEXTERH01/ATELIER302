@@ -18,6 +18,9 @@ Netlify debe confirmarse antes de documentarlo como completado.
 La transición de cuentas ficticias a cuentas reales y la activación de la verificación de correo están en
 [docs/transicion-cuentas-reales.md](docs/transicion-cuentas-reales.md).
 
+La arquitectura, configuración segura y validación del asistente inteligente Lía están en
+[docs/chatbot-groq.md](docs/chatbot-groq.md).
+
 ## Requisitos
 
 - Java 21
@@ -218,6 +221,17 @@ No uses comillas ni una barra final en el dominio. Si CORS no coincide, el backe
 - La API limita consulta y lectura al usuario autenticado y permite marcar una notificación o todas como leídas.
 - Los avisos se generan transaccionalmente para estados, cotizaciones, pagos, asignaciones y tareas, propuestas, observaciones y trámites.
 - Cuando existe un proyecto relacionado, la notificación permite abrir directamente su detalle.
+
+## Asistente inteligente Lía
+
+- La interfaz incluye un asistente flotante adaptable con respuestas rápidas para visitantes y
+  orientación contextual para usuarios autenticados.
+- Las preguntas libres se procesan desde Render mediante Groq; `GROQ_API_KEY` nunca se expone en
+  el frontend ni en Cloudflare Pages.
+- El endpoint exige autenticación, limita historial y longitud, utiliza el rol real de la sesión y
+  no envía nombre ni correo al proveedor.
+- Sin una clave configurada, las respuestas rápidas continúan funcionando y la interfaz comunica
+  que la ayuda inteligente no está disponible temporalmente.
 
 ## Validación
 
