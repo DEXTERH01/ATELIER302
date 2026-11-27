@@ -72,12 +72,12 @@ export function LoginPage() {
 }
 export function AuthCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main className="grid min-h-screen place-items-center p-5">
-      <section className="w-full max-w-md rounded-xl border border-atelier-stone bg-white p-7 shadow-xl">
-        <Link to="/" className="block w-64 max-w-full" aria-label="Volver al inicio">
+    <main className="grid min-h-[100svh] min-w-0 place-items-center px-4 py-6 sm:p-6">
+      <section className="w-full min-w-0 max-w-md rounded-xl border border-atelier-stone bg-white p-5 shadow-xl sm:p-7">
+        <Link to="/" className="block w-52 max-w-full sm:w-64" aria-label="Volver al inicio">
           <AtelierLogo className="h-auto w-full" />
         </Link>
-        <h1 className="mb-6 mt-6 text-3xl font-semibold">{title}</h1>
+        <h1 className="mb-6 mt-6 text-2xl font-semibold leading-tight sm:text-3xl">{title}</h1>
         {children}
       </section>
     </main>

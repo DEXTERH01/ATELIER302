@@ -45,8 +45,8 @@ export function AppShell() {
   });
   const disponibles = links.filter((l) => !l.roles || l.roles.includes(usuario!.rol));
   return (
-    <div className="min-h-screen bg-atelier-paper lg:grid lg:grid-cols-[250px_1fr]">
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-atelier-stone bg-white px-4 py-3 lg:hidden">
+    <div className="min-h-screen min-w-0 overflow-x-clip bg-atelier-paper lg:grid lg:grid-cols-[250px_minmax(0,1fr)]">
+      <header className="sticky top-0 z-30 flex min-w-0 items-center justify-between gap-4 border-b border-atelier-stone bg-white px-4 py-3 sm:px-6 lg:hidden">
         <AtelierLogo className="h-auto w-36" />
         <button aria-label="Abrir navegación" className="rounded-md p-2" onClick={() => setAbierto(true)}>
           <Menu />
@@ -60,7 +60,7 @@ export function AppShell() {
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col border-r border-atelier-stone bg-white p-5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 ${abierto ? 'translate-x-0' : '-translate-x-full'}`}
+        className={`fixed inset-y-0 left-0 z-40 flex w-[min(280px,calc(100vw-1rem))] flex-col overflow-y-auto border-r border-atelier-stone bg-white p-5 transition-transform lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 ${abierto ? 'translate-x-0' : '-translate-x-full'}`}
       >
         <div className="flex items-center justify-between">
           <AtelierLogo className="h-auto w-48" />
