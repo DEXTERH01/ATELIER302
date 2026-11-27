@@ -2,6 +2,22 @@
 
 Monorepositorio para la plataforma web de gestión de proyectos arquitectónicos de ATELIER.
 
+## Estado y plan de cierre
+
+La versión actual implementa el flujo principal desde la solicitud hasta el cierre. El equipo
+confirmó la migración del frontend a Cloudflare Pages, manteniendo Render, Supabase y Cloudinary.
+Quedan pendientes la validación integral y la prueba de migraciones con PostgreSQL real.
+
+El diagnóstico, las prioridades, los criterios de aceptación y el plan de migración están en
+[docs/plan-finalizacion.md](docs/plan-finalizacion.md).
+
+La configuración de Cloudflare Pages y su lista de comprobación están en
+[docs/despliegue-cloudflare-pages.md](docs/despliegue-cloudflare-pages.md). El retiro definitivo de
+Netlify debe confirmarse antes de documentarlo como completado.
+
+La transición de cuentas ficticias a cuentas reales y el diseño de verificación de correo están en
+[docs/transicion-cuentas-reales.md](docs/transicion-cuentas-reales.md).
+
 ## Requisitos
 
 - Java 21
@@ -85,9 +101,8 @@ Después ejecuta **Manual Deploy > Deploy latest commit** en Render. Flyway recr
 V9. Cuando `/actuator/health` responda `UP`, ejecuta
 `database/02_datos_demo_supabase.sql` completo en SQL Editor.
 
-Los correos `@atelier.demo` son identificadores de acceso y no buzones. Java no bloquea
-direcciones Gmail: actualmente solo se valida su formato. Para confirmar propiedad de un
-correo real hará falta implementar posteriormente envío y verificación por token.
+Los correos `@atelier.demo` son identificadores de acceso y no buzones. Java acepta direcciones
+Gmail: actualmente solo valida su formato. La plataforma aún no comprueba la propiedad del buzón.
 
 ## Verificar la sesión
 
@@ -95,9 +110,9 @@ correo real hará falta implementar posteriormente envío y verificación por to
 2. Llama `POST /api/v1/auth/refresh`: debe rotar la cookie y devolver otro access token.
 3. Reutiliza el refresh anterior con un cliente HTTP: debe devolver `401` y revocar la familia completa.
 4. Ejecuta logout: debe borrar la cookie y una renovación posterior debe devolver `401`.
-5. Repite en Netlify y confirma que el navegador llama `/api`, no directamente a Render.
+5. Repite en Cloudflare Pages y confirma que el navegador llama `/api`, no directamente a Render.
 
-El proxy de Netlify usa el host definido en `frontend/netlify.toml`; debe coincidir con el servicio Render definitivo.
+La Pages Function usa `API_ORIGIN` para alcanzar Render.
 
 ## Variables de producción y CORS
 
@@ -112,6 +127,10 @@ No uses comillas ni una barra final en el dominio. Si CORS no coincide, el backe
 ## Funcionalidad de Fase 2
 
 - Los clientes crean proyectos únicamente para su propio perfil. Administradores y encargados pueden seleccionar cliente y encargado.
+- Cada usuario autenticado puede consultar y actualizar sus nombres, apellidos y teléfono desde **Mi perfil**; correo y rol son de solo lectura.
+- Los directorios permiten crear y editar usuarios, clientes y empleados según los permisos del rol; un cliente nuevo recibe su cuenta de acceso y un empleado se vincula a un usuario interno existente.
+- Las páginas públicas **Inicio**, **Servicios**, **Nosotros** y **Contacto** explican el proceso y enlazan al registro o a la cuenta existente. Contacto usa la plataforma de solicitudes como canal; no publica datos de contacto no confirmados.
+- Los listados principales muestran páginas, estados de carga y vacío, y reintento ante errores. Pagos pendientes usa `/api/v1/pagos/pendientes` paginado; `/api/v1/pagos` sigue disponible por compatibilidad.
 - Cada proyecto recibe un código atómico `PROY-AAAA-NNNN` y conserva todo cambio de estado en su historial.
 - Solo administradores y encargados ejecutan transiciones. Los especialistas ven proyectos asignados y los clientes solo los propios.
 - Los clientes pueden completar sus datos y requerimientos mientras el proyecto esté en `SOLICITUD_REGISTRADA` o `DATOS_INCOMPLETOS`.
@@ -187,10 +206,17 @@ No uses comillas ni una barra final en el dominio. Si CORS no coincide, el backe
 
 ## Funcionalidad de Fase 7 y cierre
 
-- Los gestores descargan tres reportes Excel: proyectos por estado, pagos y carga técnica. Cada libro incluye cabecera corporativa, filtro, primera fila congelada y formato monetario.
+- Los gestores descargan cuatro reportes Excel: proyectos por estado, pagos, carga técnica y tareas por especialista. Cada libro incluye título, fecha y hora de generación en Lima, filtros aplicados, cabecera corporativa y autofiltro sobre los datos; todas las fechas se conservan como fechas de Excel.
 - Los administradores consultan la auditoría de operaciones y exportaciones; los demás roles no reciben acceso a esta información.
 - La navegación es adaptable desde 320 px, los controles poseen foco visible y las tablas amplias se desplazan horizontalmente sin cortar información.
 - El recorrido integral, los roles involucrados y la evidencia esperada están en [docs/validacion-integral.md](docs/validacion-integral.md).
+
+## Notificaciones internas
+
+- Todos los roles disponen de una bandeja paginada y un contador de pendientes en la navegación.
+- La API limita consulta y lectura al usuario autenticado y permite marcar una notificación o todas como leídas.
+- Los avisos se generan transaccionalmente para estados, cotizaciones, pagos, asignaciones y tareas, propuestas, observaciones y trámites.
+- Cuando existe un proyecto relacionado, la notificación permite abrir directamente su detalle.
 
 ## Validación
 

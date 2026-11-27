@@ -14,6 +14,7 @@ La contraseña de registro exige 12-72 caracteres, mayúscula, minúscula, núme
 
 ## Usuarios, clientes y empleados
 
+- `GET|PATCH /perfil`: cualquier usuario autenticado consulta o actualiza sus propios nombres, apellidos y teléfono. El correo, rol y estado no se modifican desde este endpoint.
 - `GET|POST /usuarios`, `GET|PATCH /usuarios/{id}` y `PATCH /usuarios/{id}/estado`: solo `ADMINISTRADOR`.
 - `GET /empleados`: `ADMINISTRADOR` o `ENCARGADO`; `POST /empleados` y `PATCH /empleados/{id}`: solo `ADMINISTRADOR`.
 - `GET|POST /clientes`: `ADMINISTRADOR` o `ENCARGADO`.
@@ -45,7 +46,8 @@ Todos los importes usan dos decimales y `HALF_UP`. Las partidas son obligatorias
 ## Pagos y expediente
 
 - `GET|POST /cotizaciones/{id}/pagos`: lista visible o registra un comprobante; registrar es exclusivo del cliente propietario y usa `multipart/form-data` con `tipo`, `metodo`, `monto`, `numeroOperacion` opcional, `pagadoEn` opcional y `archivo`.
-- `GET /pagos`: pagos pendientes, solo `ADMINISTRADOR`.
+- `GET /pagos`: lista completa de pagos pendientes para compatibilidad, solo `ADMINISTRADOR`.
+- `GET /pagos/pendientes?pagina=0&tamano=20`: pagos pendientes paginados para la interfaz, solo `ADMINISTRADOR`; `tamano` máximo de 100.
 - `POST /pagos/{id}/validar`: solo `ADMINISTRADOR`; acumula adelantos validados.
 - `POST /pagos/{id}/rechazar`: solo `ADMINISTRADOR`; cuerpo `{motivo}` obligatorio.
 - `GET|POST /proyectos/{id}/expediente`: consulta visible o creación manual idempotente por gestor. La ruta normal lo crea automáticamente cuando el adelanto alcanza lo requerido.
@@ -96,9 +98,17 @@ La vista previa admite PDF, JPG/JPEG y PNG y persiste `secure_url`, `public_id`,
 
 Las operaciones de trámite son exclusivas de `ADMINISTRADOR` y `ENCARGADO`; clientes y especialistas solo consultan proyectos dentro de su alcance. Los cambios del trámite, proyecto, historial y auditoría comparten una transacción. Para cerrar, el gestor utiliza la transición del proyecto desde `APROBADO` o `NO_VIABLE`; el expediente queda `ARCHIVADO` en la misma transacción.
 
+## Notificaciones
+
+- `GET /notificaciones?soloNoLeidas=false&pagina=0&tamano=30`: bandeja del usuario autenticado, ordenada desde la más reciente. Admite hasta 100 elementos por página.
+- `PATCH /notificaciones/{id}/leer`: marca una notificación propia como leída; un identificador ajeno se trata como recurso inexistente.
+- `PATCH /notificaciones/leer-todas`: marca todas las notificaciones pendientes del usuario autenticado y responde `204`.
+
+Las notificaciones pueden referenciar un proyecto para navegar a su detalle y usan los tipos `INFORMATIVA`, `ACCION`, `ALERTA` y `VENCIMIENTO`. Se generan dentro de las transacciones de estados, cotizaciones, pagos, asignaciones, tareas, propuestas, observaciones y trámites; si la operación de negocio revierte, su notificación también revierte. Ningún rol puede consultar o modificar la bandeja de otro usuario.
+
 ## Reportes y auditoría
 
-- `GET /reportes/proyectos.xlsx`, `GET /reportes/pagos.xlsx` y `GET /reportes/carga-tecnica.xlsx`: descargan libros XLSX con cabecera, filtro y formato monetario. Solo `ADMINISTRADOR` y `ENCARGADO`. Cada descarga genera un evento `EXPORT` de auditoría.
+- `GET /reportes/proyectos.xlsx`, `GET /reportes/pagos.xlsx`, `GET /reportes/carga-tecnica.xlsx` y `GET /reportes/tareas.xlsx`: descargan libros XLSX con título, fecha y hora de generación en Lima, filtros aplicados, cabecera, autofiltro y fechas editables como fechas de Excel. Actualmente exportan todos los registros; por eso el metadato de filtros indica «Todos los registros». El último incluye especialista, proyecto, especialidad, tarea, prioridad, estado, inicio, vencimiento y finalización. Solo `ADMINISTRADOR` y `ENCARGADO`. Cada descarga genera un evento `EXPORT` de auditoría.
 - `GET /auditoria?pagina=0&tamano=30`: eventos ordenados del más reciente al más antiguo. Solo `ADMINISTRADOR`.
 
 La auditoría registra inicios de sesión y mutaciones de negocio. No expone hashes de contraseña, access tokens ni refresh tokens.

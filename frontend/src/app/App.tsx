@@ -4,7 +4,7 @@ import { ProtectedRoute } from './router/ProtectedRoute';
 import { LoginPage } from '../features/auth/pages/LoginPage';
 import { RegisterPage } from '../features/auth/pages/RegisterPage';
 import { AppShell } from '../components/layout/AppShell';
-import { AtelierLogo } from '../components/brand/AtelierLogo';
+import { AboutPage, ContactPage, HomePage, PublicLayout, ServicesPage } from '../features/publico/pages/PublicPages';
 const DashboardPage = lazy(() =>
   import('../features/dashboard/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 );
@@ -35,33 +35,22 @@ const ReportsPage = lazy(() =>
 const AuditPage = lazy(() =>
   import('../features/auditoria/pages/AuditPage').then((m) => ({ default: m.AuditPage })),
 );
-function Home() {
-  return (
-    <main className="min-h-screen p-6 md:p-12">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between">
-        <AtelierLogo className="h-auto w-48 md:w-60" />
-        <Link className="rounded-md border border-atelier-ink px-4 py-2" to="/login">
-          Ingresar
-        </Link>
-      </nav>
-      <section className="mx-auto grid min-h-[72vh] max-w-6xl content-center">
-        <div className="mb-8 h-px w-20 bg-atelier-accent" />
-        <p className="uppercase tracking-[.25em] text-atelier-accent">Arquitectura con trazabilidad</p>
-        <h1 className="mt-4 max-w-4xl text-5xl font-semibold leading-tight md:text-7xl">
-          Cada proyecto, claro desde la solicitud hasta la entrega.
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg text-neutral-600">
-          Gestión digital segura para clientes, especialistas y el equipo ATELIER.
-        </p>
-      </section>
-    </main>
-  );
-}
+const NotificationsPage = lazy(() =>
+  import('../features/notificaciones/pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage })),
+);
+const ProfilePage = lazy(() =>
+  import('../features/perfil/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+);
 export function App() {
   return (
     <Suspense fallback={<div className="grid min-h-screen place-items-center">Cargando módulo…</div>}>
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<PublicLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="servicios" element={<ServicesPage />} />
+          <Route path="nosotros" element={<AboutPage />} />
+          <Route path="contacto" element={<ContactPage />} />
+        </Route>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/registro" element={<RegisterPage />} />
         <Route
@@ -74,6 +63,8 @@ export function App() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/proyectos" element={<ProjectsPage />} />
           <Route path="/proyectos/:id" element={<ProjectDetailPage />} />
+          <Route path="/notificaciones" element={<NotificationsPage />} />
+          <Route path="/perfil" element={<ProfilePage />} />
           <Route
             path="/pagos"
             element={

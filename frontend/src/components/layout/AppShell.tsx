@@ -1,5 +1,6 @@
 import {
   BriefcaseBusiness,
+  Bell,
   Building2,
   FolderKanban,
   LayoutDashboard,
@@ -10,17 +11,22 @@ import {
   FileBarChart,
   ClipboardList,
   Users,
+  UserRound,
   X,
 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../features/auth/AuthContext';
+import { listarNotificaciones } from '../../features/notificaciones/api/notificacionesApi';
 import type { Rol } from '../../types/auth';
 import { AtelierLogo } from '../brand/AtelierLogo';
 
 const links: { to: string; label: string; icon: typeof LayoutDashboard; roles?: Rol[] }[] = [
   { to: '/dashboard', label: 'Resumen', icon: LayoutDashboard },
   { to: '/proyectos', label: 'Proyectos', icon: FolderKanban },
+  { to: '/notificaciones', label: 'Notificaciones', icon: Bell },
+  { to: '/perfil', label: 'Mi perfil', icon: UserRound },
   { to: '/pagos', label: 'Pagos', icon: ReceiptText, roles: ['ADMINISTRADOR'] },
   { to: '/clientes', label: 'Clientes', icon: Building2, roles: ['ADMINISTRADOR', 'ENCARGADO'] },
   { to: '/empleados', label: 'Empleados', icon: BriefcaseBusiness, roles: ['ADMINISTRADOR'] },
@@ -32,6 +38,11 @@ const links: { to: string; label: string; icon: typeof LayoutDashboard; roles?: 
 export function AppShell() {
   const { usuario, logout } = useAuth();
   const [abierto, setAbierto] = useState(false);
+  const noLeidas = useQuery({
+    queryKey: ['notificaciones', 'no-leidas'],
+    queryFn: () => listarNotificaciones({ soloNoLeidas: true, tamano: 1 }),
+    refetchInterval: 60_000,
+  });
   const disponibles = links.filter((l) => !l.roles || l.roles.includes(usuario!.rol));
   return (
     <div className="min-h-screen bg-atelier-paper lg:grid lg:grid-cols-[250px_1fr]">
@@ -73,6 +84,11 @@ export function AppShell() {
             >
               <Icon size={18} />
               {label}
+              {to === '/notificaciones' && (noLeidas.data?.totalElementos ?? 0) > 0 && (
+                <span className="ml-auto min-w-5 rounded-full bg-red-600 px-1.5 py-0.5 text-center text-[11px] font-bold text-white">
+                  {noLeidas.data!.totalElementos > 99 ? '99+' : noLeidas.data!.totalElementos}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

@@ -221,3 +221,14 @@ export interface EventoAuditoria {
   detalle: Record<string, unknown>;
   creadoEn: string;
 }
+export type TipoNotificacion = 'INFORMATIVA' | 'ACCION' | 'ALERTA' | 'VENCIMIENTO';
+export interface Notificacion {
+  id: string;
+  proyectoId: string | null;
+  titulo: string;
+  mensaje: string;
+  tipo: TipoNotificacion;
+  leida: boolean;
+  creadaEn: string;
+  leidaEn: string | null;
+}

@@ -1,8 +1,10 @@
 package com.atelier.gestion.security;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.Mockito.verify;
 
 import com.atelier.gestion.config.AtelierProperties;
 import com.atelier.gestion.cotizacion.controller.CotizacionController;
@@ -37,4 +39,9 @@ class CommercialAuthorizationTest {
   @Test void clientePuedeResponderCotizacion()throws Exception{mvc.perform(post("/api/v1/cotizaciones/{id}/responder",id).contentType(MediaType.APPLICATION_JSON).content("{\"aceptar\":true}").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_CLIENTE")))).andExpect(status().isOk());}
   @Test void soloAdministradorPuedeValidarPago()throws Exception{mvc.perform(post("/api/v1/pagos/{id}/validar",id).with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ENCARGADO")))).andExpect(status().isForbidden());}
   @Test void administradorPuedeValidarPago()throws Exception{mvc.perform(post("/api/v1/pagos/{id}/validar",id).with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMINISTRADOR")))).andExpect(status().isOk());}
+  @Test void soloAdministradorPuedeConsultarPagosPendientesPaginados()throws Exception{
+    mvc.perform(get("/api/v1/pagos/pendientes").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_CLIENTE")))).andExpect(status().isForbidden());
+    mvc.perform(get("/api/v1/pagos/pendientes").param("pagina","2").param("tamano","15").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMINISTRADOR")))).andExpect(status().isOk());
+    verify(pagos).listarPendientes(2,15);
+  }
 }

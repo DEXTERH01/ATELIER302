@@ -11,6 +11,8 @@ import com.atelier.gestion.empleado.entity.Empleado;
 import com.atelier.gestion.empleado.repository.EmpleadoRepository;
 import com.atelier.gestion.pago.entity.*;
 import com.atelier.gestion.pago.repository.PagoRepository;
+import com.atelier.gestion.notificacion.entity.TipoNotificacion;
+import com.atelier.gestion.notificacion.service.NotificacionService;
 import com.atelier.gestion.propuesta.entity.*;
 import com.atelier.gestion.propuesta.repository.*;
 import com.atelier.gestion.proyecto.entity.*;
@@ -34,16 +36,17 @@ public class PropuestaService {
   private final ProyectoRepository proyectos;private final EmpleadoRepository empleados;private final PagoRepository pagos;
   private final AutorizacionProyectoService acceso;private final ArchivoStorage storage;private final ValidadorArchivo validador;
   private final AtelierProperties propiedades;private final HistorialEstadoRepository historial;
-  private final AuditoriaService auditoria;private final Clock clock;
+  private final AuditoriaService auditoria;private final NotificacionService notificaciones;private final Clock clock;
 
   public PropuestaService(PropuestaRepository propuestas,ObservacionClienteRepository observaciones,
       ProyectoRepository proyectos,EmpleadoRepository empleados,PagoRepository pagos,
       AutorizacionProyectoService acceso,ArchivoStorage storage,ValidadorArchivo validador,
-      AtelierProperties propiedades,HistorialEstadoRepository historial,AuditoriaService auditoria,Clock clock){
+      AtelierProperties propiedades,HistorialEstadoRepository historial,AuditoriaService auditoria,
+      NotificacionService notificaciones,Clock clock){
     this.propuestas=propuestas;this.observaciones=observaciones;this.proyectos=proyectos;
     this.empleados=empleados;this.pagos=pagos;this.acceso=acceso;this.storage=storage;
     this.validador=validador;this.propiedades=propiedades;this.historial=historial;
-    this.auditoria=auditoria;this.clock=clock;
+    this.auditoria=auditoria;this.notificaciones=notificaciones;this.clock=clock;
   }
 
   @Transactional(readOnly=true)
@@ -93,7 +96,10 @@ public class PropuestaService {
         .forEach(Propuesta::reemplazar);
     propuesta.enviar(OffsetDateTime.now(clock));
     cambiarEstado(p,EstadoProyecto.REVISION_CLIENTE,u,"Propuesta "+propuesta.getTipo()+" v"+propuesta.getNumeroVersion()+" enviada");
-    auditoria.registrar(u,"propuestas",id,"UPDATE",Map.of("operacion","ENVIO"));return dto(propuesta);
+    auditoria.registrar(u,"propuestas",id,"UPDATE",Map.of("operacion","ENVIO"));
+    notificaciones.notificarCliente(p,TipoNotificacion.ACCION,"Propuesta pendiente",
+        "La propuesta "+propuesta.getTipo()+" v"+propuesta.getNumeroVersion()+" está lista para tu revisión");
+    return dto(propuesta);
   }
 
   @Transactional
@@ -116,6 +122,8 @@ public class PropuestaService {
     ObservacionCliente o=observaciones.save(new ObservacionCliente(propuesta,p.getCliente(),ronda,texto,ahora));
     propuesta.observar(ahora);cambiarEstado(p,EstadoProyecto.EN_DISENO,u,"Observaciones del cliente, ronda "+ronda);
     auditoria.registrar(u,"observaciones_cliente",o.getId(),"INSERT",Map.of("ronda",ronda,"requiereEvaluacionAdicional",ronda>2));
+    notificaciones.notificarEncargado(p,TipoNotificacion.ACCION,"Observaciones del cliente",
+        "El cliente registró observaciones en la ronda "+ronda+" de "+p.getCodigo());
     return dto(o);
   }
 
@@ -150,7 +158,10 @@ public class PropuestaService {
     propuesta.darConformidad(OffsetDateTime.now(clock));
     EstadoProyecto destino=propuesta.getTipo()==TipoPropuesta.PROYECTO_FINAL?EstadoProyecto.EXPEDIENTE_FINAL:EstadoProyecto.EN_DISENO;
     cambiarEstado(p,destino,u,"Conformidad del cliente para "+propuesta.getTipo()+" v"+propuesta.getNumeroVersion());
-    auditoria.registrar(u,"propuestas",id,"UPDATE",Map.of("operacion","CONFORMIDAD"));return dto(propuesta);
+    auditoria.registrar(u,"propuestas",id,"UPDATE",Map.of("operacion","CONFORMIDAD"));
+    notificaciones.notificarEncargado(p,TipoNotificacion.INFORMATIVA,"Propuesta conforme",
+        "El cliente dio conformidad a "+propuesta.getTipo()+" v"+propuesta.getNumeroVersion());
+    return dto(propuesta);
   }
 
   private void exigirAdicionalesPagados(UUID proyectoId,TipoPropuesta tipo){

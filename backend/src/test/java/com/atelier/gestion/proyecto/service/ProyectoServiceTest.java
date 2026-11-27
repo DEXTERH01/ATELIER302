@@ -42,7 +42,8 @@ class ProyectoServiceTest {
   @BeforeEach void setUp() {
     MockitoAnnotations.openMocks(this);
     service = new ProyectoService(proyectos, requerimientos, historial, clientes, clienteService,
-        empleadoService, correlativos, politica, sesion, auditoria, estudios, expedientes);
+        empleadoService, correlativos, politica, sesion, auditoria, estudios, expedientes,
+        mock(com.atelier.gestion.notificacion.service.NotificacionService.class));
   }
 
   @Test void clienteCreaProyectoSoloParaSuPropioPerfilEIgnoraEncargadoSolicitado() {

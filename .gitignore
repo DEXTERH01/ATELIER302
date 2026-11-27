@@ -14,3 +14,9 @@ ContratosApi.md
 tmp/
 **/__pycache__/
 
+# Entregables académicos locales
+output/
+docs/*.docx
+docs/*.pptx
+docs/Diagramas/
+

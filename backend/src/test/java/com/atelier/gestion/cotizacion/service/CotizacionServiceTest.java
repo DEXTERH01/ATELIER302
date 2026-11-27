@@ -42,6 +42,7 @@ class CotizacionServiceTest {
     when(repo.save(any())).thenAnswer(i->i.getArgument(0));
     CotizacionService service=new CotizacionService(repo,proyectos,mock(HistorialEstadoRepository.class),
         empleados,acceso,mock(ObservacionClienteRepository.class),mock(AuditoriaService.class),
+        mock(com.atelier.gestion.notificacion.service.NotificacionService.class),
         Clock.fixed(Instant.parse("2026-10-20T12:00:00Z"),ZoneOffset.UTC));
 
     var nueva=service.renovar(anteriorId);
@@ -70,7 +71,8 @@ class CotizacionServiceTest {
     when(repo.maxVersion(proyectoId,TipoCotizacion.ADICIONAL)).thenReturn((short)0);
     when(repo.save(any())).thenAnswer(i->i.getArgument(0));
     CotizacionService service=new CotizacionService(repo,proyectos,mock(HistorialEstadoRepository.class),
-        empleados,acceso,observaciones,mock(AuditoriaService.class),Clock.systemUTC());
+        empleados,acceso,observaciones,mock(AuditoriaService.class),
+        mock(com.atelier.gestion.notificacion.service.NotificacionService.class),Clock.systemUTC());
     Guardar req=new Guardar(TipoCotizacion.ADICIONAL,new BigDecimal("18.00"),new BigDecimal("100.00"),
         "Tercera ronda",observacionId,List.of(new DetalleEntrada("Cambios",null,BigDecimal.ONE,new BigDecimal("500.00"))));
 

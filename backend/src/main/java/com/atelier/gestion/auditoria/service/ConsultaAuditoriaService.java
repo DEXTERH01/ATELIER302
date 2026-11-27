@@ -21,7 +21,7 @@ public class ConsultaAuditoriaService {
   public PaginaRespuesta<Respuesta> listar(int pagina, int tamano) {
     if (pagina < 0 || tamano < 1) throw new ReglaNegocioException("Paginación inválida");
     return PaginaRespuesta.desde(auditoria.findAllByOrderByCreadoEnDesc(
-        PageRequest.of(pagina, Math.min(tamano, 100), Sort.by(Sort.Direction.DESC, "creadoEn")))
+        PageRequest.of(pagina, Math.min(tamano, 100), Sort.by(Sort.Direction.DESC, "creadoEn", "id")))
         .map(this::dto));
   }
 

@@ -2,6 +2,7 @@ package com.atelier.gestion.pago.controller;
 
 import static com.atelier.gestion.pago.dto.PagoDtos.*;
 
+import com.atelier.gestion.common.api.PaginaRespuesta;
 import com.atelier.gestion.pago.entity.*;
 import com.atelier.gestion.pago.service.PagoService;
 import jakarta.validation.Valid;
@@ -39,6 +40,8 @@ public class PagoController {
 
   @GetMapping("/pagos") @PreAuthorize("hasRole('ADMINISTRADOR')")
   public List<Respuesta> pendientes(){return service.listarPendientes();}
+  @GetMapping("/pagos/pendientes") @PreAuthorize("hasRole('ADMINISTRADOR')")
+  public PaginaRespuesta<Respuesta> pendientesPaginados(@RequestParam(defaultValue="0") int pagina,@RequestParam(defaultValue="20") int tamano){return service.listarPendientes(pagina,tamano);}
   @PostMapping("/pagos/{id}/validar") @PreAuthorize("hasRole('ADMINISTRADOR')")
   public Respuesta validar(@PathVariable UUID id){return service.validar(id);}
   @PostMapping("/pagos/{id}/rechazar") @PreAuthorize("hasRole('ADMINISTRADOR')")

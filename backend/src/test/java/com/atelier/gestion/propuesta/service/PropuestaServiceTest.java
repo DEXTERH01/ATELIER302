@@ -44,6 +44,7 @@ class PropuestaServiceTest {
   @BeforeEach void setUp(){
     service=new PropuestaService(propuestas,observaciones,proyectos,empleados,pagos,acceso,storage,
         mock(ValidadorArchivo.class),propiedades(),historial,auditoria,
+        mock(com.atelier.gestion.notificacion.service.NotificacionService.class),
         Clock.fixed(Instant.parse("2026-10-20T17:00:00Z"),ZoneOffset.UTC));
     proyecto=mock(Proyecto.class);propuesta=mock(Propuesta.class);cliente=mock(Cliente.class);usuario=mock(Usuario.class);
     Empleado creador=mock(Empleado.class);Usuario autor=mock(Usuario.class);

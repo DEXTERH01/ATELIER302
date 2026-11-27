@@ -3,6 +3,8 @@ package com.atelier.gestion.pago.repository;
 import com.atelier.gestion.pago.entity.*;
 import java.math.BigDecimal;
 import java.util.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 
@@ -17,6 +19,8 @@ public interface PagoRepository extends JpaRepository<Pago,UUID> {
   boolean existsByCotizacionProyectoIdAndEstado(UUID proyectoId,EstadoPago estado);
   @EntityGraph(attributePaths={"cotizacion","cotizacion.proyecto","cotizacion.proyecto.cliente","cotizacion.proyecto.cliente.usuario","validadoPor","validadoPor.usuario"})
   List<Pago> findByEstadoOrderByPagadoEnAsc(EstadoPago estado);
+  @EntityGraph(attributePaths={"cotizacion","cotizacion.proyecto","cotizacion.proyecto.cliente","cotizacion.proyecto.cliente.usuario","validadoPor","validadoPor.usuario"})
+  Page<Pago> findByEstado(EstadoPago estado, Pageable pageable);
   @EntityGraph(attributePaths={"cotizacion","cotizacion.proyecto","cotizacion.proyecto.cliente","cotizacion.proyecto.cliente.usuario","validadoPor","validadoPor.usuario"})
   List<Pago> findAllByOrderByPagadoEnDesc();
 }

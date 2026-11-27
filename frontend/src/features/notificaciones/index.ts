@@ -1,2 +1,2 @@
-// Punto de entrada del módulo notificaciones; su funcionalidad se incorpora en las fases correspondientes.
-export {};
+export * from './api/notificacionesApi';
+export * from './pages/NotificationsPage';

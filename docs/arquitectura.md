@@ -4,7 +4,7 @@ ATELIER Gestión Digital es un monolito modular con una SPA React/TypeScript y u
 
 La autorización se aplica en Spring Security y en los servicios de negocio. RLS no se usa como frontera de autorización en esta versión: el usuario de conexión de Render debe ser propietario de las tablas o tener permisos equivalentes para migraciones y operaciones de la aplicación.
 
-El access token JWT es breve y vive en memoria. El refresh token es opaco, rotativo y se guarda como cookie de primera parte; la base conserva solo SHA-256. Netlify y Vite redirigen `/api` para conservar el comportamiento de la cookie.
+El access token JWT es breve y vive en memoria. El refresh token es opaco, rotativo y se guarda como cookie de primera parte; la base conserva solo SHA-256. Cloudflare Pages, Netlify y Vite redirigen `/api` para conservar el comportamiento de la cookie. Pages se prepara en paralelo y Netlify permanece como respaldo hasta completar la validación y el cambio definitivo.
 
 Los PDF y demás documentos se suben mediante el adaptador Cloudinary con `resource_type=auto` (o `raw` si el proveedor lo requiere). Siempre se persisten `secure_url`, `public_id`, MIME, tamaño y categoría. El adaptador compensará una carga si falla la transacción.
 
@@ -48,7 +48,9 @@ La transición final del proyecto a `CERRADO` archiva también el expediente dig
 
 ## Observabilidad, reportes y cierre
 
-La auditoría de aplicación registra el actor, recurso, acción y detalle funcional sin almacenar secretos. Solo los administradores pueden consultarla. Los roles de gestión exportan tres reportes XLSX mediante Apache POI: proyectos por estado, pagos y carga técnica. Cada exportación se audita como `EXPORT`.
+La auditoría de aplicación registra el actor, recurso, acción y detalle funcional sin almacenar secretos. Solo los administradores pueden consultarla. Los roles de gestión exportan cuatro reportes XLSX mediante Apache POI: proyectos por estado, pagos, carga técnica y tareas por especialista. Comparten título, fecha y hora de generación en Lima, metadato de filtros, autofiltro en la tabla y fechas tipadas. Cada exportación se audita como `EXPORT`.
 
-En producción, `CORS_ALLOWED_ORIGINS` debe contener el origen exacto de Netlify, sin una barra final. La SPA usa el proxy `/api`, por lo que el navegador conserva la cookie de refresh como cookie de primera parte; Supabase y Cloudinary permanecen exclusivamente del lado de Render.
+Las notificaciones internas pertenecen siempre a un usuario y pueden apuntar a un proyecto. Se crean en la misma transacción que el evento de negocio para evitar avisos sobre operaciones revertidas. La consulta y las acciones de lectura filtran por el identificador de la sesión en el repositorio; responder `404` ante un identificador ajeno evita revelar su existencia. La SPA muestra una bandeja paginada y obtiene el contador de no leídas mediante el mismo endpoint filtrado.
+
+Durante la migración, `CORS_ALLOWED_ORIGINS` debe contener los orígenes exactos de Netlify y Cloudflare Pages, sin barras finales. La SPA usa el proxy `/api`, por lo que el navegador conserva la cookie de refresh como cookie de primera parte; Supabase y Cloudinary permanecen exclusivamente del lado de Render. La Function de Pages reenvía la solicitud y la respuesta sin transformar métodos, credenciales, multipart, cookies ni cabeceras de correlación.
 

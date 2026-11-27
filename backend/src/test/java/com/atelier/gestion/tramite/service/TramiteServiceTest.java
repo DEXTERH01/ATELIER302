@@ -36,6 +36,7 @@ class TramiteServiceTest {
   private final AuditoriaService auditoria=mock(AuditoriaService.class);
   private final TramiteService service=new TramiteService(tramites,observaciones,proyectos,expedientes,
       empleados,documentos,historial,acceso,auditoria,
+      mock(com.atelier.gestion.notificacion.service.NotificacionService.class),
       Clock.fixed(Instant.parse("2026-10-21T15:00:00Z"),ZoneOffset.UTC));
   private final UUID tramiteId=UUID.randomUUID();private final UUID proyectoId=UUID.randomUUID();
   private TramitePublico tramite;private Proyecto proyecto;private Usuario usuario;

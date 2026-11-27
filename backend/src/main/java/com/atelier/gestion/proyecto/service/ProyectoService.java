@@ -15,6 +15,8 @@ import com.atelier.gestion.estudio.entity.EstadoEstudio;
 import com.atelier.gestion.estudio.repository.EstudioTecnicoRepository;
 import com.atelier.gestion.expediente.entity.Expediente;
 import com.atelier.gestion.expediente.repository.ExpedienteRepository;
+import com.atelier.gestion.notificacion.entity.TipoNotificacion;
+import com.atelier.gestion.notificacion.service.NotificacionService;
 import com.atelier.gestion.proyecto.entity.*;
 import com.atelier.gestion.proyecto.repository.*;
 import com.atelier.gestion.security.SesionActual;
@@ -48,12 +50,14 @@ public class ProyectoService {
   private final AuditoriaService auditoria;
   private final EstudioTecnicoRepository estudios;
   private final ExpedienteRepository expedientes;
+  private final NotificacionService notificaciones;
 
   public ProyectoService(ProyectoRepository proyectos, RequerimientoRepository requerimientos,
       HistorialEstadoRepository historial, ClienteRepository clientes, ClienteService clienteService,
       EmpleadoService empleadoService, CorrelativoProyectoService correlativos,
       PoliticaEstadosProyecto politica, SesionActual sesion, AuditoriaService auditoria,
-      EstudioTecnicoRepository estudios, ExpedienteRepository expedientes) {
+      EstudioTecnicoRepository estudios, ExpedienteRepository expedientes,
+      NotificacionService notificaciones) {
     this.proyectos = proyectos;
     this.requerimientos = requerimientos;
     this.historial = historial;
@@ -66,11 +70,12 @@ public class ProyectoService {
     this.auditoria = auditoria;
     this.estudios = estudios;
     this.expedientes = expedientes;
+    this.notificaciones = notificaciones;
   }
 
   @Transactional(readOnly = true)
   public PaginaRespuesta<Respuesta> listar(String q, int pagina, int tamano) {
-    PageRequest pageable = pagina(pagina, tamano, Sort.by(Sort.Direction.DESC, "fechaSolicitud"));
+    PageRequest pageable = pagina(pagina, tamano, Sort.by(Sort.Direction.DESC, "fechaSolicitud", "id"));
     String texto = StringUtils.trimToEmpty(q);
     Usuario actual = sesion.usuario();
     Page<Proyecto> resultado = switch (actual.getRol().getNombre()) {
@@ -88,7 +93,7 @@ public class ProyectoService {
     Cliente cliente = clienteService.buscar(clienteId);
     verificarClienteVisible(cliente);
     return PaginaRespuesta.desde(proyectos.findByClienteId(clienteId,
-        pagina(pagina, tamano, Sort.by(Sort.Direction.DESC, "fechaSolicitud"))).map(this::dto));
+        pagina(pagina, tamano, Sort.by(Sort.Direction.DESC, "fechaSolicitud", "id"))).map(this::dto));
   }
 
   @Transactional(readOnly = true)
@@ -192,6 +197,9 @@ public class ProyectoService {
         StringUtils.trimToNull(req.comentario())));
     auditoria.registrar(actual, "proyectos", id, "UPDATE",
         Map.of("estadoAnterior", anterior.name(), "estadoNuevo", req.estado().name()));
+    notificaciones.notificarParticipantes(proyecto, actual, TipoNotificacion.INFORMATIVA,
+        "Estado del proyecto actualizado",
+        proyecto.getCodigo() + " cambió de " + anterior + " a " + req.estado());
     return dto(proyecto);
   }
 

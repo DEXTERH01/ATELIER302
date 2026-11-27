@@ -7,6 +7,7 @@ type AuthContextValue = {
   cargando: boolean;
   login: (v: LoginInput) => Promise<void>;
   register: (v: RegisterInput) => Promise<void>;
+  sincronizarNombre: (nombreCompleto: string) => void;
   logout: () => Promise<void>;
 };
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -26,6 +27,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       cargando,
       login: async (v) => setUsuario((await authApi.login(v)).usuario),
       register: async (v) => setUsuario((await authApi.registerClient(v)).usuario),
+      sincronizarNombre: (nombreCompleto) => setUsuario((actual) => actual ? { ...actual, nombreCompleto } : null),
       logout: async () => {
         await authApi.logout();
         setUsuario(null);

@@ -31,6 +31,8 @@ class ReportAuthorizationTest {
   @Test void encargadoPuedeExportarPeroClienteNo() throws Exception {
     mvc.perform(get("/api/v1/reportes/proyectos.xlsx").with(rol("ENCARGADO"))).andExpect(status().isOk());
     mvc.perform(get("/api/v1/reportes/proyectos.xlsx").with(rol("CLIENTE"))).andExpect(status().isForbidden());
+    mvc.perform(get("/api/v1/reportes/tareas.xlsx").with(rol("ENCARGADO"))).andExpect(status().isOk());
+    mvc.perform(get("/api/v1/reportes/tareas.xlsx").with(rol("CLIENTE"))).andExpect(status().isForbidden());
   }
 
   @Test void soloAdministradorConsultaAuditoria() throws Exception {

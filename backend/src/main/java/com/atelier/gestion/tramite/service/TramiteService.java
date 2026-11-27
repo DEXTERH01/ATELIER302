@@ -10,6 +10,8 @@ import com.atelier.gestion.empleado.entity.Empleado;
 import com.atelier.gestion.empleado.repository.EmpleadoRepository;
 import com.atelier.gestion.expediente.entity.Expediente;
 import com.atelier.gestion.expediente.repository.ExpedienteRepository;
+import com.atelier.gestion.notificacion.entity.TipoNotificacion;
+import com.atelier.gestion.notificacion.service.NotificacionService;
 import com.atelier.gestion.proyecto.entity.*;
 import com.atelier.gestion.proyecto.repository.*;
 import com.atelier.gestion.proyecto.service.AutorizacionProyectoService;
@@ -30,15 +32,17 @@ public class TramiteService {
   private final ProyectoRepository proyectos;private final ExpedienteRepository expedientes;
   private final EmpleadoRepository empleados;private final DocumentoRepository documentos;
   private final HistorialEstadoRepository historial;private final AutorizacionProyectoService acceso;
-  private final AuditoriaService auditoria;private final Clock clock;
+  private final AuditoriaService auditoria;private final NotificacionService notificaciones;private final Clock clock;
 
   public TramiteService(TramitePublicoRepository tramites,ObservacionEntidadRepository observaciones,
       ProyectoRepository proyectos,ExpedienteRepository expedientes,EmpleadoRepository empleados,
       DocumentoRepository documentos,HistorialEstadoRepository historial,
-      AutorizacionProyectoService acceso,AuditoriaService auditoria,Clock clock){
+      AutorizacionProyectoService acceso,AuditoriaService auditoria,
+      NotificacionService notificaciones,Clock clock){
     this.tramites=tramites;this.observaciones=observaciones;this.proyectos=proyectos;
     this.expedientes=expedientes;this.empleados=empleados;this.documentos=documentos;
-    this.historial=historial;this.acceso=acceso;this.auditoria=auditoria;this.clock=clock;
+    this.historial=historial;this.acceso=acceso;this.auditoria=auditoria;
+    this.notificaciones=notificaciones;this.clock=clock;
   }
 
   @Transactional(readOnly=true)
@@ -86,7 +90,10 @@ public class TramiteService {
     ObservacionEntidad o=observaciones.save(new ObservacionEntidad(t,numero,limpiar(req.descripcion()),
         req.fechaNotificacion(),req.fechaLimite()));t.observar();
     cambiarProyecto(t.getProyecto(),EstadoProyecto.CON_OBSERVACIONES,u,"Observación de entidad N.° "+numero);
-    auditoria.registrar(u,"observaciones_entidad",o.getId(),"INSERT",Map.of("numero",numero));return dto(o);}
+    auditoria.registrar(u,"observaciones_entidad",o.getId(),"INSERT",Map.of("numero",numero));
+    notificaciones.notificarParticipantes(t.getProyecto(),u,TipoNotificacion.ALERTA,
+        "Observación de entidad","La entidad registró la observación N.° "+numero+" en "+t.getProyecto().getCodigo());
+    return dto(o);}
 
   @Transactional
   public ObservacionRespuesta subsanar(UUID id,Subsanar req){Usuario u=acceso.usuario();acceso.exigirGestor(u);
@@ -120,7 +127,12 @@ public class TramiteService {
     t.resolver(req.aprobado(),req.fechaRespuesta(),limpiar(req.observacionGeneral()));
     EstadoProyecto destino=req.aprobado()?EstadoProyecto.APROBADO:EstadoProyecto.NO_VIABLE;
     cambiarProyecto(t.getProyecto(),destino,u,req.aprobado()?"Trámite público aprobado":"Trámite público no viable");
-    auditoria.registrar(u,"tramites_publicos",id,"UPDATE",Map.of("resultado",t.getEstado().name()));return dto(t);}
+    auditoria.registrar(u,"tramites_publicos",id,"UPDATE",Map.of("resultado",t.getEstado().name()));
+    notificaciones.notificarParticipantes(t.getProyecto(),u,
+        req.aprobado()?TipoNotificacion.INFORMATIVA:TipoNotificacion.ALERTA,
+        req.aprobado()?"Trámite aprobado":"Trámite no viable",
+        "El trámite de "+t.getProyecto().getCodigo()+" fue "+(req.aprobado()?"aprobado":"declarado no viable"));
+    return dto(t);}
 
   private void cambiarEstadoTramite(TramitePublico t,EstadoTramite nuevo,LocalDate fecha,Usuario u){
     if(t.getEstado()==EstadoTramite.PREPARACION&&nuevo==EstadoTramite.PRESENTADO){

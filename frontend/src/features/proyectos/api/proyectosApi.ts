@@ -18,8 +18,8 @@ export type RequerimientoInput = {
   obligatorio: boolean;
   completado: boolean;
 };
-export async function listar(q = '') {
-  return (await api.get<Pagina<Proyecto>>('/proyectos', { params: { q } })).data;
+export async function listar(q = '', pagina = 0, tamano = 20) {
+  return (await api.get<Pagina<Proyecto>>('/proyectos', { params: { q, pagina, tamano } })).data;
 }
 export async function obtener(id: string) {
   return (await api.get<Proyecto>(`/proyectos/${id}`)).data;

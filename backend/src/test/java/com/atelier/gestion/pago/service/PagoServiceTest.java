@@ -48,7 +48,9 @@ class PagoServiceTest {
     when(pagos.totalPorTipoYEstado(isNull(),eq(TipoPago.ADELANTO),eq(EstadoPago.VALIDADO))).thenReturn(new BigDecimal("500.00"));
     PagoService service=new PagoService(pagos,mock(CotizacionRepository.class),proyectos,
         mock(HistorialEstadoRepository.class),empleados,expedientes,acceso,mock(ArchivoStorage.class),
-        mock(ValidadorArchivo.class),propiedades(),auditoria,Clock.fixed(Instant.parse("2026-10-20T17:00:00Z"),ZoneOffset.UTC));
+        mock(ValidadorArchivo.class),propiedades(),auditoria,
+        mock(com.atelier.gestion.notificacion.service.NotificacionService.class),
+        Clock.fixed(Instant.parse("2026-10-20T17:00:00Z"),ZoneOffset.UTC));
 
     service.validar(pagoId);
 
@@ -71,7 +73,8 @@ class PagoServiceTest {
     when(storage.subir(any(),anyString())).thenReturn(archivo);when(pagos.save(any())).thenAnswer(i->i.getArgument(0));
     PagoService service=new PagoService(pagos,cotizaciones,proyectos,mock(HistorialEstadoRepository.class),
         mock(EmpleadoRepository.class),mock(ExpedienteService.class),acceso,storage,validador,propiedades(),
-        mock(AuditoriaService.class),Clock.systemUTC());
+        mock(AuditoriaService.class),mock(com.atelier.gestion.notificacion.service.NotificacionService.class),
+        Clock.systemUTC());
     TransactionSynchronizationManager.initSynchronization();
     try {
       service.registrar(cotizacionId,TipoPago.ADELANTO,MetodoPago.TRANSFERENCIA,new BigDecimal("100.00"),
@@ -101,7 +104,8 @@ class PagoServiceTest {
     when(empleados.findByUsuarioCorreoIgnoreCase("admin@atelier.test")).thenReturn(Optional.of(empleado));
     PagoService service=new PagoService(pagos,mock(CotizacionRepository.class),proyectos,mock(HistorialEstadoRepository.class),
         empleados,expedientes,acceso,mock(ArchivoStorage.class),mock(ValidadorArchivo.class),propiedades(),
-        mock(AuditoriaService.class),Clock.systemUTC());
+        mock(AuditoriaService.class),mock(com.atelier.gestion.notificacion.service.NotificacionService.class),
+        Clock.systemUTC());
 
     service.validar(pagoId);
 

@@ -4,6 +4,8 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../../../components/layout/PageHeader';
 import { StatusBadge } from '../../../components/ui/StatusBadge';
+import { ListFeedback } from '../../../components/ui/ListFeedback';
+import { Pagination } from '../../../components/ui/Pagination';
 import { useAuth } from '../../auth/AuthContext';
 import { listarClientes, listarEmpleados } from '../../../lib/api/directories';
 import * as proyectosApi from '../api/proyectosApi';
@@ -13,8 +15,9 @@ export function ProjectsPage() {
   const { usuario } = useAuth();
   const queryClient = useQueryClient();
   const [q, setQ] = useState('');
+  const [pagina, setPagina] = useState(0);
   const [nuevo, setNuevo] = useState(false);
-  const proyectos = useQuery({ queryKey: ['proyectos', q], queryFn: () => proyectosApi.listar(q) });
+  const proyectos = useQuery({ queryKey: ['proyectos', q, pagina], queryFn: () => proyectosApi.listar(q, pagina) });
   const gestor = usuario?.rol === 'ADMINISTRADOR' || usuario?.rol === 'ENCARGADO';
   const clientes = useQuery({
     queryKey: ['clientes', 'selector'],
@@ -139,7 +142,7 @@ export function ProjectsPage() {
           <input
             aria-label="Buscar proyectos"
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => { setQ(e.target.value); setPagina(0); }}
             placeholder="Buscar por código o nombre"
             className="w-full bg-transparent py-3 outline-none"
           />
@@ -175,16 +178,9 @@ export function ProjectsPage() {
               </tbody>
             </table>
           </div>
-          {proyectos.isPending && <p className="p-6 text-center text-neutral-500">Cargando proyectos…</p>}
-          {proyectos.data?.contenido.length === 0 && (
-            <p className="p-6 text-center text-neutral-500">No se encontraron proyectos.</p>
-          )}
-          {proyectos.isError && (
-            <p role="alert" className="p-6 text-center text-red-700">
-              No fue posible cargar los proyectos.
-            </p>
-          )}
+          <ListFeedback pending={proyectos.isPending} error={proyectos.isError} empty={proyectos.data?.contenido.length === 0} loading="Cargando proyectos…" emptyMessage={q ? 'No hay proyectos para esta búsqueda.' : 'Todavía no hay proyectos.'} onRetry={() => void proyectos.refetch()} />
         </div>
+        {proyectos.data && <Pagination page={proyectos.data} onChange={setPagina} />}
       </section>
     </>
   );

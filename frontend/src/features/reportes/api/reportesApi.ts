@@ -4,6 +4,7 @@ const archivos = {
   proyectos: { url: '/reportes/proyectos.xlsx', nombre: 'proyectos-por-estado.xlsx' },
   pagos: { url: '/reportes/pagos.xlsx', nombre: 'pagos.xlsx' },
   cargaTecnica: { url: '/reportes/carga-tecnica.xlsx', nombre: 'carga-tecnica.xlsx' },
+  tareas: { url: '/reportes/tareas.xlsx', nombre: 'tareas-por-especialista.xlsx' },
 } as const;
 
 export async function descargarReporte(tipo: keyof typeof archivos) {
