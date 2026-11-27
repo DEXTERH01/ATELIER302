@@ -67,3 +67,128 @@ canvas {
   outline: 3px solid #8c4f36;
   outline-offset: 2px;
 }
+
+.brand-intro {
+  animation: brand-intro-exit 0.45s ease 2.2s both;
+}
+.brand-intro__grid,
+.hero-drafting-lines {
+  background-image:
+    linear-gradient(rgba(216, 208, 196, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(216, 208, 196, 0.22) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(circle at center, black 10%, transparent 76%);
+}
+.brand-intro__content {
+  animation: brand-intro-content 0.65s cubic-bezier(.2, .8, .2, 1) both;
+}
+.brand-intro__eyebrow,
+.brand-intro__caption {
+  animation: brand-intro-copy 0.55s ease 1.25s both;
+}
+.brand-intro__logo {
+  animation: brand-intro-panel 0.7s cubic-bezier(.2, .85, .2, 1) 0.15s both;
+}
+.atelier-logo--animated .atelier-logo__wordmark,
+.atelier-logo--animated .atelier-logo__descriptor {
+  animation: atelier-logo-wipe 0.85s cubic-bezier(.65, 0, .2, 1) 0.35s both;
+}
+.atelier-logo--animated .atelier-logo__rule {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: atelier-logo-rule 0.65s cubic-bezier(.65, 0, .2, 1) 0.2s both;
+}
+.atelier-logo--animated .atelier-logo__descriptor {
+  animation-delay: 0.8s;
+}
+.atelier-logo--animated .atelier-logo__mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: atelier-logo-mark 0.5s cubic-bezier(.2, .9, .25, 1.35) both;
+}
+.atelier-logo--animated .atelier-logo__mark--circle {
+  animation-delay: 1.05s;
+}
+.atelier-logo--animated .atelier-logo__mark--triangle {
+  animation-delay: 1.18s;
+}
+.atelier-logo--animated .atelier-logo__mark--square {
+  animation-delay: 1.31s;
+}
+.hero-drafting-lines {
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black, transparent 92%);
+}
+.home-reveal {
+  animation: home-reveal 0.75s cubic-bezier(.2, .8, .2, 1) both;
+}
+.home-reveal--delay {
+  animation-delay: 0.14s;
+}
+.plan-card .plan-illustration__structure path,
+.plan-card .plan-illustration__accent path,
+.plan-card .plan-illustration__accent circle {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: plan-draw 1.7s cubic-bezier(.65, 0, .25, 1) 0.35s forwards;
+}
+.plan-card .plan-illustration__accent path,
+.plan-card .plan-illustration__accent circle {
+  animation-delay: 1.05s;
+}
+.plan-card .plan-illustration__nodes,
+.plan-card .plan-illustration__labels {
+  animation: plan-details 0.5s ease 1.55s both;
+}
+
+@keyframes brand-intro-content {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes brand-intro-copy {
+  from { opacity: 0; letter-spacing: .5em; }
+  to { opacity: 1; }
+}
+@keyframes brand-intro-panel {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes brand-intro-exit {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; }
+}
+@keyframes atelier-logo-wipe {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+@keyframes atelier-logo-rule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes atelier-logo-mark {
+  from { opacity: 0; transform: translateY(-25px) scale(.45) rotate(-18deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+@keyframes home-reveal {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes plan-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes plan-details {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

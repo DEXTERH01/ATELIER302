@@ -2,6 +2,7 @@ import { Compass, FileCheck2, Layers3, Menu, X } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AtelierLogo } from '../../../components/brand/AtelierLogo';
+import { BrandIntro } from '../../../components/brand/BrandIntro';
 import { useAuth } from '../../auth/AuthContext';
 
 const navigation = [
@@ -61,35 +62,86 @@ function PlanIllustration() {
   return <svg viewBox="0 0 620 520" aria-hidden="true" className="absolute inset-0 h-full w-full">
     <defs><pattern id="plan-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M 32 0 L 0 0 0 32" fill="none" stroke="#b9b2a6" strokeWidth="0.8" /></pattern></defs>
     <rect width="620" height="520" fill="#e5e0d6" /><rect width="620" height="520" fill="url(#plan-grid)" />
-    <g fill="none" stroke="#554f46" strokeWidth="4" strokeLinecap="square">
+    <g className="plan-illustration__structure" fill="none" stroke="#554f46" strokeWidth="4" strokeLinecap="square">
       <path d="M 110 100 H 505 V 410 H 110 Z" />
       <path d="M 110 260 H 295 V 100 M 295 260 H 505 M 360 260 V 410" />
       <path d="M 190 260 V 335 H 360 M 360 335 H 505" />
     </g>
-    <g fill="none" stroke="#8c4f36" strokeWidth="3"><path d="M 360 335 A 75 75 0 0 1 435 410" /><circle cx="190" cy="165" r="38" /></g>
-    <g fill="#8c4f36"><circle cx="110" cy="100" r="7" /><circle cx="505" cy="410" r="7" /><circle cx="295" cy="260" r="7" /></g>
-    <g fill="#554f46" fontFamily="monospace" fontSize="12"><text x="112" y="85">01 / PLANTA</text><text x="412" y="432">ATELIER 302</text></g>
+    <g className="plan-illustration__accent" fill="none" stroke="#8c4f36" strokeWidth="3"><path d="M 360 335 A 75 75 0 0 1 435 410" /><circle cx="190" cy="165" r="38" /></g>
+    <g className="plan-illustration__nodes" fill="#8c4f36"><circle cx="110" cy="100" r="7" /><circle cx="505" cy="410" r="7" /><circle cx="295" cy="260" r="7" /></g>
+    <g className="plan-illustration__labels" fill="#554f46" fontFamily="monospace" fontSize="12"><text x="112" y="85">PLANTA / PROYECTO</text><text x="412" y="432">ATELIER 302</text></g>
   </svg>;
 }
 
 export function HomePage() {
   return <>
-    <section className="mx-auto grid w-full max-w-7xl gap-9 px-4 py-8 sm:px-6 sm:py-12 md:px-9 md:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-12">
-      <div className="min-w-0 py-3 sm:py-5 lg:py-7">
-        <p className="max-w-full text-xs font-semibold uppercase leading-relaxed tracking-[.22em] text-atelier-accent sm:tracking-[.28em]">ATELIER 302 · Arquitectos y Asociados</p>
-        <h1 className="mt-4 max-w-2xl text-[clamp(2.35rem,10vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.035em]">Arquitectura que avanza con claridad.</h1>
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-700 sm:mt-6 sm:text-lg">Desde la primera solicitud hasta el expediente final, cada etapa del proyecto tiene un lugar y un seguimiento visible.</p>
-        <div className="mt-7 grid gap-3 sm:mt-9 sm:flex sm:flex-wrap"><StartLink>Iniciar un proyecto</StartLink><Link className={secondary} to="/servicios">Conocer el proceso</Link></div>
-        <p className="mt-7 max-w-lg border-l-2 border-atelier-accent pl-4 text-sm leading-relaxed text-neutral-600 sm:mt-9">Clientes, especialistas y equipo de gestión coordinan requerimientos, propuestas y documentos en una misma plataforma.</p>
+    <BrandIntro />
+    <section className="relative isolate overflow-hidden">
+      <div className="hero-drafting-lines absolute inset-0 -z-10 opacity-55" aria-hidden="true" />
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-9 sm:px-6 sm:py-14 md:px-9 md:py-16 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:items-center lg:gap-14 lg:py-20">
+        <div className="home-reveal min-w-0 py-3 sm:py-5 lg:py-7">
+          <p className="inline-flex min-h-9 items-center rounded-full border border-atelier-stone bg-white/75 px-4 text-xs font-semibold uppercase leading-relaxed tracking-[.18em] text-atelier-accent backdrop-blur sm:tracking-[.24em]">Gestión digital para arquitectura</p>
+          <h1 className="mt-5 max-w-2xl text-[clamp(2.5rem,10vw,4.75rem)] font-semibold leading-[.99] tracking-[-0.045em]">Arquitectura que avanza con claridad.</h1>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-neutral-700 sm:text-lg">Desde la primera solicitud hasta el expediente final, cada decisión, documento y responsable permanece conectado al proyecto.</p>
+          <div className="mt-7 grid gap-3 sm:mt-9 sm:flex sm:flex-wrap"><StartLink>Iniciar un proyecto</StartLink><Link className={secondary} to="/servicios">Explorar el proceso</Link></div>
+          <div className="mt-8 grid max-w-xl gap-4 border-t border-atelier-stone pt-6 text-sm text-neutral-600 sm:grid-cols-2">
+            <p><strong className="block font-semibold text-atelier-ink">Para clientes</strong>Avance, propuestas y documentos en un solo lugar.</p>
+            <p><strong className="block font-semibold text-atelier-ink">Para el equipo</strong>Tareas, revisiones y responsabilidades visibles.</p>
+          </div>
+        </div>
+        <div className="home-reveal home-reveal--delay relative">
+          <div className="plan-card relative aspect-[6/5] min-h-0 w-full overflow-hidden rounded-[1.75rem] border border-atelier-stone bg-[#e5e0d6] shadow-[0_24px_70px_rgba(41,39,36,.16)] sm:aspect-[5/4] lg:aspect-auto lg:min-h-[520px]">
+            <PlanIllustration />
+            <div className="absolute right-4 top-4 rounded-xl border border-white/70 bg-white/90 px-4 py-3 shadow-lg backdrop-blur sm:right-5 sm:top-5">
+              <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-atelier-accent"><span className="size-2 rounded-full bg-atelier-accent" aria-hidden="true" />Proyecto activo</span>
+              <p className="mt-1 text-sm font-semibold">Anteproyecto · Revisión</p>
+            </div>
+            <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4 rounded-xl bg-atelier-ink/94 px-4 py-3 text-white shadow-lg sm:bottom-5 sm:left-5 sm:right-auto sm:min-w-64 sm:px-5 sm:py-4">
+              <div><p className="text-xs uppercase tracking-[.2em] text-[#d9a58f]">Del plano al proyecto</p><p className="mt-1 text-sm font-medium">Una historia trazable</p></div>
+              <span className="font-mono text-xs text-white/55">AT·302</span>
+            </div>
+          </div>
+          <div className="absolute -bottom-5 -right-3 -z-10 size-40 rounded-full bg-[#d9a58f]/35 blur-3xl" aria-hidden="true" />
+        </div>
       </div>
-      <div className="relative aspect-[6/5] min-h-0 w-full overflow-hidden rounded-2xl border border-atelier-stone shadow-sm sm:aspect-[5/4] lg:aspect-auto lg:min-h-[500px]"><PlanIllustration /><span className="absolute bottom-4 left-4 rounded-md bg-white/90 px-3 py-2 text-xs font-semibold uppercase tracking-wider sm:bottom-5 sm:left-5 sm:px-4 sm:tracking-widest">Del plano al proyecto</span></div>
     </section>
-    <section className="border-y border-atelier-stone bg-white"><div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 md:px-9">
-      <div><span className="text-xs font-semibold uppercase tracking-widest text-atelier-accent">01 · Definir</span><h2 className="mt-2 text-xl font-semibold">Tu solicitud, bien planteada</h2><p className="mt-2 text-sm leading-relaxed text-neutral-600">Registra necesidades, ubicación y requerimientos para iniciar el proyecto con una base clara.</p></div>
-      <div><span className="text-xs font-semibold uppercase tracking-widest text-atelier-accent">02 · Desarrollar</span><h2 className="mt-2 text-xl font-semibold">Trabajo coordinado</h2><p className="mt-2 text-sm leading-relaxed text-neutral-600">El equipo organiza tareas, estudios, cotizaciones y versiones de propuesta en cada etapa.</p></div>
-      <div><span className="text-xs font-semibold uppercase tracking-widest text-atelier-accent">03 · Seguir</span><h2 className="mt-2 text-xl font-semibold">Avance visible</h2><p className="mt-2 text-sm leading-relaxed text-neutral-600">Consulta el estado, revisa documentos y responde observaciones desde tu cuenta.</p></div>
-    </div></section>
-    <section className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-12 sm:px-6 sm:py-14 md:flex-row md:items-end md:justify-between md:px-9"><div><p className="text-xs font-semibold uppercase tracking-widest text-atelier-accent">Conoce ATELIER</p><h2 className="mt-2 text-2xl font-semibold leading-tight sm:text-3xl">Un proceso completo para tu proyecto.</h2></div><Link to="/nosotros" className="inline-flex min-h-11 items-center font-semibold text-atelier-accent hover:underline">Quiénes somos</Link></section>
+
+    <section className="border-y border-atelier-stone bg-white">
+      <div className="mx-auto grid max-w-7xl gap-4 px-4 py-10 sm:px-6 md:grid-cols-3 md:px-9 md:py-12">
+        <article className="group rounded-2xl border border-transparent p-5 transition-colors hover:border-atelier-stone hover:bg-atelier-paper/60"><Compass className="text-atelier-accent" size={26} strokeWidth={1.5} aria-hidden="true" /><p className="mt-5 text-xs font-semibold uppercase tracking-widest text-atelier-accent">Definir</p><h2 className="mt-2 text-xl font-semibold">Tu solicitud, bien planteada</h2><p className="mt-3 leading-relaxed text-neutral-600">Registra necesidades, ubicación y requerimientos para iniciar con una base compartida.</p></article>
+        <article className="group rounded-2xl border border-transparent p-5 transition-colors hover:border-atelier-stone hover:bg-atelier-paper/60"><Layers3 className="text-atelier-accent" size={26} strokeWidth={1.5} aria-hidden="true" /><p className="mt-5 text-xs font-semibold uppercase tracking-widest text-atelier-accent">Desarrollar</p><h2 className="mt-2 text-xl font-semibold">Trabajo coordinado</h2><p className="mt-3 leading-relaxed text-neutral-600">El equipo organiza tareas, estudios, cotizaciones y versiones de propuesta en cada etapa.</p></article>
+        <article className="group rounded-2xl border border-transparent p-5 transition-colors hover:border-atelier-stone hover:bg-atelier-paper/60"><FileCheck2 className="text-atelier-accent" size={26} strokeWidth={1.5} aria-hidden="true" /><p className="mt-5 text-xs font-semibold uppercase tracking-widest text-atelier-accent">Consolidar</p><h2 className="mt-2 text-xl font-semibold">Un expediente visible</h2><p className="mt-3 leading-relaxed text-neutral-600">Documentos, observaciones y decisiones conservan su contexto hasta el cierre.</p></article>
+      </div>
+    </section>
+
+    <section className="overflow-hidden bg-atelier-ink text-white">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-18 md:px-9 lg:grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)] lg:items-center lg:gap-16 lg:py-20">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[.28em] text-[#d9a58f]">Una plataforma, todo el recorrido</p>
+          <h2 className="mt-4 text-[clamp(2rem,6vw,3.5rem)] font-semibold leading-[1.05] tracking-tight">El proyecto no se pierde entre mensajes y archivos.</h2>
+          <p className="mt-6 max-w-xl leading-relaxed text-neutral-300">ATELIER conecta la solicitud del cliente con el trabajo técnico, las revisiones y el expediente. Cada participante ve lo que necesita y el proyecto conserva su historia.</p>
+          <ul className="mt-8 grid gap-4 text-sm text-neutral-200 sm:grid-cols-2 lg:grid-cols-1">
+            <li className="border-l border-[#d9a58f] pl-4"><strong className="block text-base text-white">Seguimiento compartido</strong>Estados, tareas y responsables con contexto.</li>
+            <li className="border-l border-[#d9a58f] pl-4"><strong className="block text-base text-white">Decisiones trazables</strong>Propuestas, observaciones y versiones vinculadas.</li>
+            <li className="border-l border-[#d9a58f] pl-4"><strong className="block text-base text-white">Expediente organizado</strong>Documentos y trámites reunidos por proyecto.</li>
+          </ul>
+        </div>
+        <div className="relative rounded-[1.75rem] border border-white/15 bg-white/8 p-3 shadow-2xl shadow-black/30 sm:p-5">
+          <div className="rounded-2xl bg-atelier-paper p-5 text-atelier-ink sm:p-7">
+            <div className="flex flex-col gap-4 border-b border-atelier-stone pb-5 sm:flex-row sm:items-center sm:justify-between">
+              <div><p className="text-xs font-semibold uppercase tracking-widest text-atelier-accent">Vista del proyecto</p><h3 className="mt-1 text-xl font-semibold sm:text-2xl">Residencia · Anteproyecto</h3></div>
+              <span className="w-fit rounded-full bg-[#e7ded1] px-3 py-2 text-xs font-semibold uppercase tracking-wider text-atelier-accent">En revisión</span>
+            </div>
+            <div className="mt-5 grid gap-3">
+              {[['Requerimientos', 'Base aprobada', 'Cliente y encargado'], ['Propuesta arquitectónica', 'Versión vigente', 'Equipo de diseño'], ['Coordinación técnica', 'Tareas en curso', 'Especialistas'], ['Expediente', 'Preparación', 'Documentos y trámites']].map(([title, status, detail]) => <div key={title} className="grid gap-2 rounded-xl border border-atelier-stone bg-white px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5"><div><p className="font-semibold">{title}</p><p className="mt-1 text-sm text-neutral-500">{detail}</p></div><span className="w-fit rounded-md bg-atelier-paper px-3 py-2 text-xs font-semibold text-atelier-accent">{status}</span></div>)}
+            </div>
+          </div>
+          <div className="absolute -left-16 top-1/3 size-44 rounded-full bg-atelier-accent/20 blur-3xl" aria-hidden="true" />
+        </div>
+      </div>
+    </section>
+
+    <section className="mx-auto flex max-w-7xl flex-col gap-7 px-4 py-12 sm:px-6 sm:py-16 md:flex-row md:items-end md:justify-between md:px-9"><div><p className="text-xs font-semibold uppercase tracking-widest text-atelier-accent">Conoce ATELIER</p><h2 className="mt-3 max-w-2xl text-2xl font-semibold leading-tight sm:text-4xl">Arquitectura y gestión en un mismo proceso.</h2><p className="mt-4 max-w-xl leading-relaxed text-neutral-600">Descubre cómo trabajamos y qué puede esperar cada participante desde el inicio.</p></div><Link to="/nosotros" className="inline-flex min-h-12 w-full shrink-0 items-center justify-center rounded-lg border border-atelier-ink px-5 py-3 font-semibold transition-colors hover:bg-white sm:w-auto">Conocer al equipo</Link></section>
   </>;
 }
 

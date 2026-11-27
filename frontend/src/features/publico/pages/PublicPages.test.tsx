@@ -11,9 +11,23 @@ vi.mock('../../auth/AuthContext', () => ({ useAuth: vi.fn() }));
 describe('navegación pública adaptable', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.clear();
     vi.mocked(useAuth).mockReturnValue({
       usuario: null, cargando: false, login: vi.fn(), register: vi.fn(), logout: vi.fn(), sincronizarNombre: vi.fn(),
     });
+  });
+
+  it('presenta la marca una vez por sesión y permite omitir la animación', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<MemoryRouter><HomePage /></MemoryRouter>);
+    expect(screen.getByLabelText('Presentación de ATELIER 302')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Omitir introducción' }));
+    expect(screen.queryByLabelText('Presentación de ATELIER 302')).not.toBeInTheDocument();
+    expect(window.sessionStorage.getItem('atelier-brand-intro-seen')).toBe('true');
+
+    unmount();
+    render(<MemoryRouter><HomePage /></MemoryRouter>);
+    expect(screen.queryByLabelText('Presentación de ATELIER 302')).not.toBeInTheDocument();
   });
 
   it('abre y cierra el menú compacto mediante controles accesibles', async () => {
@@ -33,6 +47,7 @@ describe('navegación pública adaptable', () => {
   it('ofrece acciones principales que ocupan el ancho móvil y se compactan desde tablet', () => {
     render(<MemoryRouter><Routes><Route element={<PublicLayout />}><Route index element={<HomePage />} /></Route></Routes></MemoryRouter>);
     expect(screen.getByRole('link', { name: 'Iniciar un proyecto' })).toHaveClass('w-full', 'sm:w-auto');
-    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-[clamp(2.35rem,10vw,4.5rem)]');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-[clamp(2.5rem,10vw,4.75rem)]');
+    expect(screen.getByRole('heading', { name: 'Residencia · Anteproyecto' })).toBeInTheDocument();
   });
 });
