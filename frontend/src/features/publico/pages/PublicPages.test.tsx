@@ -53,16 +53,20 @@ describe('navegación pública adaptable', () => {
 
   it('presenta el portafolio referencial en Servicios y no en Inicio', () => {
     const { unmount } = render(<MemoryRouter><HomePage /></MemoryRouter>);
-    expect(screen.queryByRole('heading', { name: 'Ideas que podemos convertir en proyecto.' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Del plano al modelo coordinado.' })).not.toBeInTheDocument();
     unmount();
 
     render(<MemoryRouter><ServicesPage /></MemoryRouter>);
-    expect(screen.getByRole('heading', { name: 'Ideas que podemos convertir en proyecto.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Del plano al modelo coordinado.' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Planos arquitectónicos' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Visualización 3D' })).toBeInTheDocument();
     expect(screen.getByText('Vivienda Base')).toBeInTheDocument();
     expect(screen.getByText('Casa en Ladera')).toBeInTheDocument();
     expect(screen.getByText('Vivienda + Comercio')).toBeInTheDocument();
+    expect(screen.getByText('Planos Arquitectónicos')).toBeInTheDocument();
+    expect(screen.getByText('Modelo Estructural 3D')).toBeInTheDocument();
+    expect(screen.getByText('Coordinación BIM')).toBeInTheDocument();
+    expect(screen.queryByText('Patio Arequipeño')).not.toBeInTheDocument();
     expect(screen.getAllByRole('img')).toHaveLength(9);
     expect(screen.getAllByText('Alcance Esencial').length).toBeGreaterThan(1);
   });
