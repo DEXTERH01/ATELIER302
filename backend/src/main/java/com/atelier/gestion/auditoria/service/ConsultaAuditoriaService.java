@@ -9,6 +9,7 @@ import com.atelier.gestion.common.exception.ReglaNegocioException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.Locale;
 import java.util.Set;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.PageRequest;
@@ -28,7 +29,7 @@ public class ConsultaAuditoriaService {
   public PaginaRespuesta<Respuesta> listar(int pagina, int tamano, String q, String accion,
       String recurso, LocalDate desde, LocalDate hasta) {
     if (pagina < 0 || tamano < 1) throw new ReglaNegocioException("Paginación inválida");
-    String texto = StringUtils.trimToNull(q);
+    String texto = StringUtils.lowerCase(StringUtils.trimToEmpty(q), Locale.ROOT);
     String accionNormalizada = StringUtils.upperCase(StringUtils.trimToNull(accion));
     String recursoNormalizado = StringUtils.lowerCase(StringUtils.trimToNull(recurso));
     if (texto != null && texto.length() > 100) throw new ReglaNegocioException("La búsqueda admite hasta 100 caracteres");
@@ -49,3 +50,4 @@ public class ConsultaAuditoriaService {
         a.getAccion(), a.getDetalle(), a.getCreadoEn());
   }
 }
+
