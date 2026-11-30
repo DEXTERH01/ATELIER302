@@ -19,14 +19,16 @@ class FlywayMigrationTest {
       .withPassword("atelier_test");
 
   @Test @Order(1)
-  void aplicaTodasLasMigracionesEnPostgresqlReal() {
+  void aplicaTodasLasMigracionesEnPostgresqlReal() throws Exception {
     var result = Flyway.configure()
         .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
         .locations("classpath:db/migration")
         .load()
         .migrate();
 
-    assertThat(result.migrationsExecuted).isEqualTo(9);
+    int migracionesDisponibles = new org.springframework.core.io.support.PathMatchingResourcePatternResolver()
+        .getResources("classpath*:db/migration/V*.sql").length;
+    assertThat(result.migrationsExecuted).isEqualTo(migracionesDisponibles);
   }
 
   @Test @Order(2)
