@@ -28,7 +28,6 @@ const links: { to: string; label: string; icon: typeof LayoutDashboard; roles?: 
   { to: '/proyectos', label: 'Proyectos', icon: FolderKanban },
   { to: '/notificaciones', label: 'Notificaciones', icon: Bell },
   { to: '/perfil', label: 'Mi perfil', icon: UserRound },
-  { to: '/manual', label: 'Manual', icon: BookOpenCheck },
   { to: '/pagos', label: 'Pagos', icon: ReceiptText, roles: ['ADMINISTRADOR'] },
   { to: '/clientes', label: 'Clientes', icon: Building2, roles: ['ADMINISTRADOR', 'ENCARGADO'] },
   { to: '/empleados', label: 'Empleados', icon: BriefcaseBusiness, roles: ['ADMINISTRADOR'] },
@@ -104,8 +103,20 @@ export function AppShell() {
         </button>
       </aside>
       <main className="app-main min-w-0">
+        <div className="flex justify-end border-b border-atelier-stone bg-white px-4 py-2 sm:px-6 lg:px-9">
+          <NavLink
+            to="/manual"
+            className={({ isActive }) =>
+              `inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors ${isActive ? 'border-atelier-accent bg-atelier-paper text-atelier-accent' : 'border-atelier-stone text-atelier-ink hover:border-atelier-accent hover:text-atelier-accent'}`
+            }
+          >
+            <BookOpenCheck size={17} aria-hidden="true" />
+            Manual de usuario
+          </NavLink>
+        </div>
         <Outlet />
       </main>
     </div>
   );
 }
+
