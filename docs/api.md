@@ -33,6 +33,11 @@ Con verificación activa, las cuentas creadas por `POST /usuarios` también qued
 - `GET|POST /proyectos/{id}/requerimientos`.
 - `PATCH|DELETE /requerimientos/{id}`.
 - `GET /dashboard/resumen`: métricas filtradas por el alcance del usuario.
+- `GET /analitica/resumen`: solo `ADMINISTRADOR` y `ENCARGADO`. Devuelve riesgo de
+  retraso por proyecto mediante regresión logística y un pronóstico a tres meses de
+  solicitudes e ingresos mediante regresión lineal. Cada bloque informa algoritmo,
+  origen (`REAL` o `SINTETICO_DEMO`), tamaño de muestra y métricas de ajuste. Si no
+  existe historia suficiente responde `disponible=false` sin inventar predicciones.
 
 Los listados usan `pagina`, `tamano` y `q`, y responden `{contenido,pagina,tamano,totalElementos,totalPaginas}`. No existe endpoint para eliminar proyectos físicamente.
 

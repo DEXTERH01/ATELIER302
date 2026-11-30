@@ -76,6 +76,7 @@ Contraseña común: **`AtelierDemo2026!`**
 | Especialista | `valeria.castro@atelier.demo` |
 | Cliente | `lucia.torres@atelier.demo` |
 | Cliente adicional | `elena.rojas@atelier.demo` |
+| Cliente para analítica | `carolina.montes@atelier.demo` |
 
 Si la base remota no tiene cargado el conjunto académico, el perfil local `dev` incluye las cuentas `admin@atelier.demo`, `encargado@atelier.demo`, `arquitecta@atelier.demo` y `cliente@atelier.demo` con la misma contraseña.
 
@@ -111,6 +112,7 @@ Esta secuencia permite explicar el valor del sistema en aproximadamente 10 a 15 
 - Propuestas con versiones, aprobación u observaciones del cliente.
 - Consolidación de expediente final y seguimiento de trámites.
 - Notificaciones, auditoría y exportación de información.
+- Paneles por rol con señales de riesgo y tendencias experimentales para administradores y encargados.
 - Asistente Lía para orientación dentro de la plataforma.
 - Manual interactivo y específico para cada rol.
 
@@ -216,6 +218,7 @@ ATELIER302/
 - [Despliegue en Cloudflare Pages](docs/despliegue-cloudflare-pages.md)
 - [Transición a cuentas reales](docs/transicion-cuentas-reales.md)
 - [Configuración del asistente Lía](docs/chatbot-groq.md)
+- [Paneles y analítica experimental](docs/dashboard-analitico.md)
 
 ## Estado actual
 
