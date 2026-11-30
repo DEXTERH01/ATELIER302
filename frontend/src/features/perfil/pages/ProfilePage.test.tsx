@@ -35,7 +35,7 @@ describe('ProfilePage', () => {
     render(<QueryClientProvider client={queryClient}><ProfilePage /></QueryClientProvider>);
 
     const nombres = await screen.findByLabelText('Nombres');
-    expect(screen.getByText('cliente@atelier.pe')).toBeInTheDocument();
+    expect(screen.queryByText('cliente@atelier.pe')).not.toBeInTheDocument();
     await user.clear(nombres);
     await user.type(nombres, 'María');
     await user.clear(screen.getByLabelText('Teléfono'));

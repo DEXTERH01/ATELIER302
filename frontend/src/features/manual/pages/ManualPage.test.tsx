@@ -8,17 +8,18 @@ import { ManualPage } from './ManualPage';
 
 vi.mock('../../auth/AuthContext', () => ({ useAuth: vi.fn() }));
 
-const cases: Array<[Rol, string, string, string]> = [
-  ['CLIENTE', 'Manual del cliente', 'Registrar una solicitud', 'elena.rojas@atelier.demo'],
-  ['ENCARGADO', 'Manual del encargado', 'Preparar y enviar la cotización', 'diego.ramirez@atelier.demo'],
-  ['ESPECIALISTA', 'Manual del especialista', 'Actualizar una tarea', 'lucia.torres@atelier.demo'],
-  ['ADMINISTRADOR', 'Manual del administrador', 'Validar pagos', 'admin@atelier.demo'],
+const cases: Array<[Rol, string, string]> = [
+  ['CLIENTE', 'Manual del cliente', 'Registrar una solicitud'],
+  ['ENCARGADO', 'Manual del encargado', 'Preparar y enviar la cotización'],
+  ['ESPECIALISTA', 'Manual del especialista', 'Actualizar una tarea'],
+  ['ADMINISTRADOR', 'Manual del administrador', 'Validar pagos'],
 ];
 
 describe('manual por rol', () => {
-  it.each(cases)('muestra únicamente la guía de %s', (rol, heading, step, email) => {
+  it.each(cases)('muestra únicamente la guía de %s sin credenciales', (rol, heading, step) => {
+    const correo = `usuario-${rol.toLowerCase()}@example.test`;
     vi.mocked(useAuth).mockReturnValue({
-      usuario: { id: 'u-1', correo: email, nombreCompleto: 'Usuario Demo', rol },
+      usuario: { id: 'u-1', correo, nombreCompleto: 'Usuario', rol },
       cargando: false,
       login: vi.fn(),
       register: vi.fn(),
@@ -28,7 +29,8 @@ describe('manual por rol', () => {
     render(<MemoryRouter><ManualPage /></MemoryRouter>);
     expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: step })).toBeInTheDocument();
-    expect(screen.getByText(email)).toBeInTheDocument();
+    expect(screen.queryByText(correo)).not.toBeInTheDocument();
+    expect(screen.queryByText(/cuenta de demostración|contraseña/i)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /imprimir o guardar pdf/i })).toBeInTheDocument();
   });
 });

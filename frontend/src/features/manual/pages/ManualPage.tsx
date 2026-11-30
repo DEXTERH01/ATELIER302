@@ -5,7 +5,6 @@ import {
   Clock3,
   ExternalLink,
   FileDown,
-  KeyRound,
   Map,
   ShieldCheck,
 } from 'lucide-react';
@@ -28,14 +27,11 @@ type RoleManual = {
   title: string;
   summary: string;
   duration: string;
-  demoEmail: string;
   can: string[];
   cannot: string[];
   steps: ManualStep[];
   checklist: string[];
 };
-
-const commonPassword = 'AtelierDemo2026!';
 
 const manuals: Record<Rol, RoleManual> = {
   CLIENTE: {
@@ -43,7 +39,6 @@ const manuals: Record<Rol, RoleManual> = {
     title: 'Manual del cliente',
     summary: 'Inicia una solicitud, revisa la propuesta económica, registra pagos y participa en las decisiones de diseño de tu propio proyecto.',
     duration: '8 minutos',
-    demoEmail: 'elena.rojas@atelier.demo',
     can: [
       'Crear y completar sus propios proyectos.',
       'Aceptar o rechazar cotizaciones vigentes.',
@@ -131,7 +126,6 @@ const manuals: Record<Rol, RoleManual> = {
     title: 'Manual del encargado',
     summary: 'Coordina el proyecto desde la revisión de requerimientos hasta la cotización, ejecución técnica, expediente, trámite y cierre.',
     duration: '12 minutos',
-    demoEmail: 'diego.ramirez@atelier.demo',
     can: [
       'Gestionar proyectos, requerimientos y transiciones permitidas.',
       'Crear, versionar y enviar cotizaciones.',
@@ -234,7 +228,6 @@ const manuals: Record<Rol, RoleManual> = {
     title: 'Manual del especialista',
     summary: 'Ejecuta el trabajo técnico de los proyectos asignados, actualiza tareas y estudios, y entrega documentos o propuestas dentro de su alcance.',
     duration: '6 minutos',
-    demoEmail: 'lucia.torres@atelier.demo',
     can: [
       'Ver proyectos con una asignación activa.',
       'Actualizar el estado de sus propias tareas.',
@@ -313,7 +306,6 @@ const manuals: Record<Rol, RoleManual> = {
     title: 'Manual del administrador',
     summary: 'Controla la configuración, las cuentas, la validación financiera, los reportes y la auditoría de toda la operación.',
     duration: '10 minutos',
-    demoEmail: 'admin@atelier.demo',
     can: [
       'Gestionar usuarios, clientes, empleados y especialidades.',
       'Ver y gestionar todos los proyectos.',
@@ -444,19 +436,10 @@ export function ManualPage() {
         </section>
 
         <nav aria-label="Contenido del manual" className="manual-print-hidden mt-6 flex gap-2 overflow-x-auto pb-2 text-sm font-semibold whitespace-nowrap">
-          {[['#acceso', 'Acceso demo'], ['#permisos', 'Permisos'], ['#recorrido', 'Paso a paso'], ['#cierre', 'Comprobación final'], ['#ayuda', 'Errores comunes']].map(([to, label]) => <a key={to} href={to} className="rounded-full border border-atelier-stone bg-white px-4 py-2 hover:border-atelier-accent hover:text-atelier-accent">{label}</a>)}
+          {[['#preparacion', 'Antes de empezar'], ['#permisos', 'Permisos'], ['#recorrido', 'Paso a paso'], ['#cierre', 'Comprobación final'], ['#ayuda', 'Errores comunes']].map(([to, label]) => <a key={to} href={to} className="rounded-full border border-atelier-stone bg-white px-4 py-2 hover:border-atelier-accent hover:text-atelier-accent">{label}</a>)}
         </nav>
 
-        <section id="acceso" className="mt-8 grid gap-5 lg:grid-cols-[1fr_1.15fr]">
-          <article className="rounded-2xl border border-atelier-stone bg-white p-5 shadow-sm sm:p-6">
-            <p className="text-xs font-semibold uppercase tracking-[.18em] text-atelier-accent">Entorno académico</p>
-            <h2 className="mt-2 flex items-center gap-2 text-xl font-semibold"><KeyRound className="text-atelier-accent" aria-hidden="true" />Cuenta de demostración</h2>
-            <dl className="mt-5 grid gap-3 text-sm">
-              <div><dt className="font-semibold text-neutral-500">Correo</dt><dd className="mt-1 break-all font-medium">{manual.demoEmail}</dd></div>
-              <div><dt className="font-semibold text-neutral-500">Contraseña</dt><dd className="mt-1 font-medium">{commonPassword}</dd></div>
-            </dl>
-            <p className="mt-5 text-xs leading-5 text-neutral-500">Credenciales ficticias. No deben copiarse a producción ni utilizarse como cuentas reales.</p>
-          </article>
+        <section id="preparacion" className="mt-8">
           <article className="rounded-2xl border border-atelier-stone bg-atelier-paper p-5 sm:p-6">
             <p className="text-xs font-semibold uppercase tracking-[.18em] text-atelier-accent">Antes de empezar</p>
             <h2 className="mt-2 text-xl font-semibold">Prepara una prueba segura</h2>

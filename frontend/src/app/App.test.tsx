@@ -39,7 +39,7 @@ describe('rutas y roles', () => {
     expect(await screen.findByRole('heading', { name: 'Resumen de prueba' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Usuarios' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Clientes' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Manual' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manual de usuario' })).toBeInTheDocument();
   });
 
   it('permite clientes al encargado, pero reserva usuarios al administrador', async () => {
@@ -47,17 +47,20 @@ describe('rutas y roles', () => {
     expect(await screen.findByRole('heading', { name: 'Clientes de prueba' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Clientes' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Usuarios' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manual de usuario' })).toBeInTheDocument();
   });
 
   it('mantiene al especialista fuera de las rutas de gestión', async () => {
     abrir('/clientes', 'ESPECIALISTA');
     expect(await screen.findByRole('heading', { name: 'Resumen de prueba' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Clientes' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manual de usuario' })).toBeInTheDocument();
   });
 
   it('permite la ruta y el enlace de usuarios al administrador', async () => {
     abrir('/usuarios', 'ADMINISTRADOR');
     expect(await screen.findByRole('heading', { name: 'Usuarios de prueba' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Usuarios' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manual de usuario' })).toBeInTheDocument();
   });
 });
