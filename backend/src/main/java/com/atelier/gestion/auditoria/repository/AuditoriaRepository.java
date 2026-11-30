@@ -16,10 +16,10 @@ public interface AuditoriaRepository extends JpaRepository<Auditoria, Long> {
         and (:recurso is null or a.tablaAfectada = :recurso)
         and (:desde is null or a.creadoEn >= :desde)
         and (:hastaExclusivo is null or a.creadoEn < :hastaExclusivo)
-        and (:q is null or lower(concat(
+        and (:q = '' or lower(concat(
           coalesce(u.nombres, ''), ' ', coalesce(u.apellidos, ''), ' ',
           coalesce(u.correo, ''), ' ', a.tablaAfectada, ' ', coalesce(a.idRegistro, '')
-        )) like concat('%', lower(:q), '%'))
+        )) like concat('%', :q, '%'))
       """, countQuery = """
       select count(a) from Auditoria a
       left join a.usuario u
@@ -27,10 +27,10 @@ public interface AuditoriaRepository extends JpaRepository<Auditoria, Long> {
         and (:recurso is null or a.tablaAfectada = :recurso)
         and (:desde is null or a.creadoEn >= :desde)
         and (:hastaExclusivo is null or a.creadoEn < :hastaExclusivo)
-        and (:q is null or lower(concat(
+        and (:q = '' or lower(concat(
           coalesce(u.nombres, ''), ' ', coalesce(u.apellidos, ''), ' ',
           coalesce(u.correo, ''), ' ', a.tablaAfectada, ' ', coalesce(a.idRegistro, '')
-        )) like concat('%', lower(:q), '%'))
+        )) like concat('%', :q, '%'))
       """)
   Page<Auditoria> buscar(
       @Param("q") String q,
@@ -40,4 +40,5 @@ public interface AuditoriaRepository extends JpaRepository<Auditoria, Long> {
       @Param("hastaExclusivo") OffsetDateTime hastaExclusivo,
       Pageable pageable);
 }
+
 
