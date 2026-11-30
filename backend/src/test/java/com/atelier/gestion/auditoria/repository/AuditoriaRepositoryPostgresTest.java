@@ -4,13 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase.Replace.NONE;
 
 import com.atelier.gestion.auditoria.entity.Auditoria;
+import com.atelier.gestion.auditoria.service.ConsultaAuditoriaService;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Container;
@@ -40,11 +39,10 @@ class AuditoriaRepositoryPostgresTest {
   void paginaEventosConFiltrosVaciosYOrdenamientoDelPanel() {
     repository.saveAndFlush(new Auditoria(null, "usuarios", "1", "LOGIN", Map.of("resultado", "OK")));
 
-    var pagina = repository.buscar("", null, null, null, null,
-        PageRequest.of(0, 30, Sort.by(Sort.Order.desc("creadoEn"), Sort.Order.desc("id"))));
+    var pagina = new ConsultaAuditoriaService(repository).listar(0, 30, null, null, null, null, null);
 
-    assertThat(pagina.getTotalElements()).isEqualTo(1);
-    assertThat(pagina.getContent()).extracting(Auditoria::getIdRegistro).containsExactly("1");
+    assertThat(pagina.totalElementos()).isEqualTo(1);
+    assertThat(pagina.contenido()).extracting(evento -> evento.idRegistro()).containsExactly("1");
   }
 }
 
