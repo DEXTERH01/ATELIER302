@@ -35,7 +35,7 @@ public class ConsultaAuditoriaService {
     String accionNormalizada = StringUtils.upperCase(StringUtils.trimToEmpty(accion));
     String recursoNormalizado = StringUtils.lowerCase(StringUtils.trimToEmpty(recurso));
     if (texto != null && texto.length() > 100) throw new ReglaNegocioException("La búsqueda admite hasta 100 caracteres");
-    if (accionNormalizada != null && !ACCIONES.contains(accionNormalizada)) throw new ReglaNegocioException("Acción de auditoría inválida");
+    if (!accionNormalizada.isEmpty() && !ACCIONES.contains(accionNormalizada)) throw new ReglaNegocioException("Acción de auditoría inválida");
     if (recursoNormalizado != null && recursoNormalizado.length() > 80) throw new ReglaNegocioException("Recurso de auditoría inválido");
     if (desde != null && hasta != null && desde.isAfter(hasta)) throw new ReglaNegocioException("El rango de fechas es inválido");
     OffsetDateTime inicio = desde == null ? FECHA_MINIMA : desde.atStartOfDay(LIMA).toOffsetDateTime();
