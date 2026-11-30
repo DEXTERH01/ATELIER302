@@ -39,6 +39,7 @@ describe('rutas y roles', () => {
     expect(await screen.findByRole('heading', { name: 'Resumen de prueba' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Usuarios' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Clientes' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manual' })).toBeInTheDocument();
   });
 
   it('permite clientes al encargado, pero reserva usuarios al administrador', async () => {

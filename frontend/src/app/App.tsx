@@ -43,6 +43,9 @@ const NotificationsPage = lazy(() =>
 const ProfilePage = lazy(() =>
   import('../features/perfil/pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
 );
+const ManualPage = lazy(() =>
+  import('../features/manual/pages/ManualPage').then((m) => ({ default: m.ManualPage })),
+);
 export function App() {
   return (
     <Suspense fallback={<div className="grid min-h-screen place-items-center">Cargando módulo…</div>}>
@@ -68,6 +71,7 @@ export function App() {
           <Route path="/proyectos/:id" element={<ProjectDetailPage />} />
           <Route path="/notificaciones" element={<NotificationsPage />} />
           <Route path="/perfil" element={<ProfilePage />} />
+          <Route path="/manual" element={<ManualPage />} />
           <Route
             path="/pagos"
             element={
