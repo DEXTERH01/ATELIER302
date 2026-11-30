@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuth } from '../../auth/AuthContext';
-import { HomePage, PublicLayout } from './PublicPages';
+import { HomePage, PublicLayout, ServicesPage } from './PublicPages';
 
 vi.mock('../../auth/AuthContext', () => ({ useAuth: vi.fn() }));
 
@@ -49,5 +49,21 @@ describe('navegación pública adaptable', () => {
     expect(screen.getByRole('link', { name: 'Iniciar un proyecto' })).toHaveClass('w-full', 'sm:w-auto');
     expect(screen.getByRole('heading', { level: 1 })).toHaveClass('text-[clamp(2.5rem,10vw,4.75rem)]');
     expect(screen.getByRole('heading', { name: 'Residencia · Anteproyecto' })).toBeInTheDocument();
+  });
+
+  it('presenta el portafolio referencial en Servicios y no en Inicio', () => {
+    const { unmount } = render(<MemoryRouter><HomePage /></MemoryRouter>);
+    expect(screen.queryByRole('heading', { name: 'Ideas que podemos convertir en proyecto.' })).not.toBeInTheDocument();
+    unmount();
+
+    render(<MemoryRouter><ServicesPage /></MemoryRouter>);
+    expect(screen.getByRole('heading', { name: 'Ideas que podemos convertir en proyecto.' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Planos arquitectónicos' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Visualización 3D' })).toBeInTheDocument();
+    expect(screen.getByText('Vivienda Base')).toBeInTheDocument();
+    expect(screen.getByText('Casa en Ladera')).toBeInTheDocument();
+    expect(screen.getByText('Vivienda + Comercio')).toBeInTheDocument();
+    expect(screen.getAllByRole('img')).toHaveLength(9);
+    expect(screen.getAllByText('Alcance Esencial').length).toBeGreaterThan(1);
   });
 });

@@ -112,7 +112,7 @@ Las notificaciones pueden referenciar un proyecto para navegar a su detalle y us
 ## Reportes y auditoría
 
 - `GET /reportes/proyectos.xlsx`, `GET /reportes/pagos.xlsx`, `GET /reportes/carga-tecnica.xlsx` y `GET /reportes/tareas.xlsx`: descargan libros XLSX con título, fecha y hora de generación en Lima, filtros aplicados, cabecera, autofiltro y fechas editables como fechas de Excel. Actualmente exportan todos los registros; por eso el metadato de filtros indica «Todos los registros». El último incluye especialista, proyecto, especialidad, tarea, prioridad, estado, inicio, vencimiento y finalización. Solo `ADMINISTRADOR` y `ENCARGADO`. Cada descarga genera un evento `EXPORT` de auditoría.
-- `GET /auditoria?pagina=0&tamano=30`: eventos ordenados del más reciente al más antiguo. Solo `ADMINISTRADOR`.
+- `GET /auditoria?pagina=0&tamano=30&q=&accion=&recurso=&desde=&hasta=`: eventos ordenados del más reciente al más antiguo. Admite búsqueda por responsable, correo, recurso o identificador; `accion` acepta `INSERT`, `UPDATE`, `DELETE`, `LOGIN`, `LOGOUT` o `EXPORT`; las fechas usan formato `YYYY-MM-DD` y la zona horaria de Lima. Solo `ADMINISTRADOR`.
 
 La auditoría registra inicios de sesión y mutaciones de negocio. No expone hashes de contraseña, access tokens ni refresh tokens.
 

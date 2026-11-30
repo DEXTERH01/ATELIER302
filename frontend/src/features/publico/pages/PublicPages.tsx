@@ -13,6 +13,45 @@ const navigation = [
 ];
 const primary = 'inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-atelier-ink px-5 py-3 text-center font-semibold text-white transition-colors hover:bg-atelier-accent sm:w-auto';
 const secondary = 'inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-atelier-ink px-5 py-3 text-center font-semibold transition-colors hover:bg-white sm:w-auto';
+const portfolioProjects = [
+  { id: 'vivienda-base-ladrillo', title: 'Vivienda Base', tier: 'Esencial', type: 'Anteproyecto · Crecimiento futuro', description: 'Distribución, fachada y modelo 3D de una primera etapa preparada para ampliarse.', alt: 'Referencia 3D de una casa compacta de un piso con ladrillo expuesto, estructura de concreto y carpintería metálica negra' },
+  { id: 'casa-ladera-progresiva', title: 'Casa en Ladera', tier: 'Esencial', type: 'Estudio de terreno · Vivienda progresiva', description: 'Propuesta arquitectónica que aprovecha el desnivel, ordena accesos y plantea el crecimiento por etapas.', alt: 'Referencia 3D de una vivienda peruana de ladrillo y concreto diseñada para un terreno urbano en pendiente' },
+  { id: 'patio-arequipeno', title: 'Patio Arequipeño', tier: 'Esencial', type: 'Levantamiento · Remodelación', description: 'Planos y propuesta visual para recuperar lo existente con una intervención controlada.', alt: 'Referencia de arquitectura tradicional arequipeña con muros rojizos, piso de ladrillo y macetas' },
+  { id: 'vivienda-comercio-barrial', title: 'Vivienda + Comercio', tier: 'Funcional', type: 'Anteproyecto 3D · Uso mixto', description: 'Diseño de un local flexible en el primer nivel y vivienda independiente en la planta superior.', alt: 'Referencia 3D de un edificio urbano de dos pisos con ladrillo, fachada ocre, balcón y un pequeño local comercial' },
+  { id: 'vivienda-rural-solar', title: 'Casa Rural Sostenible', tier: 'Funcional', type: 'Diseño bioclimático · Entorno rural', description: 'Planos y volumetría que estudian orientación, energía y materiales adecuados al lugar.', alt: 'Referencia de una vivienda rural compacta en una ladera verde equipada con paneles solares' },
+  { id: 'interior-luz', title: 'Interior Luz', tier: 'Funcional', type: 'Diseño 3D · Remodelación interior', description: 'Nueva distribución, iluminación, materiales y vistas 3D antes de ejecutar cualquier cambio.', alt: 'Referencia de un comedor de doble altura con escalera flotante de madera y grandes ventanales' },
+  { id: 'casa-bosque', title: 'Casa Bosque', tier: 'Integral', type: 'Proyecto arquitectónico completo', description: 'Planos, especialidades y visualización coordinados como un solo proyecto de diseño.', alt: 'Referencia de una casa contemporánea oscura integrada entre árboles y abierta hacia el patio' },
+  { id: 'residencia-madera', title: 'Residencia Madera', tier: 'Integral', type: 'Interiorismo · Detalles y mobiliario', description: 'Vistas 3D, especificaciones y detalles para desarrollar espacios con un lenguaje común.', alt: 'Referencia de una sala contemporánea con revestimiento de madera, cocina abierta y mamparas negras' },
+  { id: 'torres-centro', title: 'Proyecto Corporativo', tier: 'Integral', type: 'Expediente · Coordinación técnica', description: 'Referencia de mayor escala para coordinar arquitectura y múltiples especialidades.', alt: 'Referencia de un conjunto de torres corporativas de vidrio oscuro' },
+];
+
+function projectImage(id: string, width: number) {
+  return `https://res.cloudinary.com/iqq84gen/image/upload/f_auto,q_auto:good,c_fill,g_auto,ar_4:3,w_${width}/atelier/demo/frontend/proyectos-terminados/${id}`;
+}
+
+function ProjectGallery() {
+  return <section aria-labelledby="proyectos-referenciales" className="border-t border-atelier-stone bg-white">
+    <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-18 md:px-9 md:py-20">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,.72fr)] lg:items-end">
+        <div><p className="text-xs font-semibold uppercase tracking-[.28em] text-atelier-accent">Diseño para cada alcance</p><h2 id="proyectos-referenciales" className="mt-3 max-w-3xl text-[clamp(2rem,6vw,3.5rem)] font-semibold leading-[1.05] tracking-tight">Ideas que podemos convertir en proyecto.</h2></div>
+        <p className="max-w-xl text-sm leading-relaxed text-neutral-600 lg:justify-self-end lg:text-right">Las casas muestran resultados posibles; nuestro trabajo es convertir la necesidad del cliente en anteproyecto, planos, vistas 3D y expediente técnico. ATELIER es un estudio de arquitectura, no una empresa constructora.</p>
+      </div>
+      <div className="mt-8 grid gap-3 md:grid-cols-3">
+        {[['Esencial', 'Prioriza seguridad, distribución y crecimiento por etapas.'], ['Funcional', 'Incorpora más ambientes, usos mixtos o mejoras de eficiencia.'], ['Integral', 'Coordina arquitectura, especialidades, interiores y expediente.']].map(([name, detail]) => <div key={name} className="rounded-xl border border-atelier-stone bg-atelier-paper p-4"><p className="text-xs font-semibold uppercase tracking-widest text-atelier-accent">Alcance {name}</p><p className="mt-2 text-sm leading-relaxed text-neutral-600">{detail}</p></div>)}
+      </div>
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {portfolioProjects.map((project) => <article key={project.id} className="group overflow-hidden rounded-2xl border border-atelier-stone bg-white shadow-[0_12px_35px_rgba(41,39,36,.08)]">
+          <div className="relative aspect-[4/3] overflow-hidden bg-[#e5e0d6]">
+            <img src={projectImage(project.id, 900)} srcSet={`${projectImage(project.id, 560)} 560w, ${projectImage(project.id, 900)} 900w, ${projectImage(project.id, 1280)} 1280w`} sizes="(min-width: 1024px) 31vw, (min-width: 640px) 47vw, 92vw" alt={project.alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.035]" />
+            <span className="absolute left-3 top-3 rounded-full border border-white/60 bg-white/92 px-3 py-1.5 text-[.68rem] font-semibold uppercase tracking-wider text-atelier-accent shadow-sm backdrop-blur">Alcance {project.tier}</span>
+          </div>
+          <div className="p-5"><p className="text-xs font-semibold uppercase tracking-wider text-atelier-accent">{project.type}</p><h3 className="mt-2 text-xl font-semibold">{project.title}</h3><p className="mt-3 text-sm leading-relaxed text-neutral-600">{project.description}</p></div>
+        </article>)}
+      </div>
+      <p className="mt-6 text-xs leading-relaxed text-neutral-500">Las imágenes son referencias académicas y no obras construidas por ATELIER. Los niveles de alcance son orientativos y no equivalen a una cotización ni incluyen ejecución de obra.</p>
+    </div>
+  </section>;
+}
 
 function StartLink({ className = primary, children }: { className?: string; children: ReactNode }) {
   const { usuario } = useAuth();
@@ -153,8 +192,10 @@ const servicios = [
 
 export function ServicesPage() {
   return <>
-    <PageIntro eyebrow="Servicios" title="Cada etapa conectada." description="ATELIER reúne el trabajo de diseño, coordinación y seguimiento para que el proyecto avance con información compartida." />
+    <PageIntro eyebrow="Servicios" title="Diseñamos antes de construir." description="ATELIER transforma tus necesidades en espacios claros mediante anteproyectos, planos, vistas 3D, coordinación de especialidades y expediente técnico." />
     <section className="mx-auto grid max-w-7xl gap-5 px-4 pb-12 sm:grid-cols-2 sm:px-6 md:pb-16 md:px-9 lg:grid-cols-3">{servicios.map(({ numero, titulo, descripcion, icono: Icono }) => <article key={numero} className="min-w-0 rounded-xl border border-atelier-stone bg-white p-5 sm:p-6 lg:p-8"><span className="flex items-center justify-between text-atelier-accent"><Icono size={30} strokeWidth={1.5} aria-hidden="true" /><span className="text-xs font-semibold tracking-widest">{numero}</span></span><h2 className="mt-7 text-xl font-semibold sm:mt-8 sm:text-2xl">{titulo}</h2><p className="mt-4 leading-relaxed text-neutral-600">{descripcion}</p></article>)}</section>
+    <section aria-labelledby="entregables" className="mx-auto w-full max-w-7xl px-4 pb-14 sm:px-6 md:px-9 md:pb-16"><div className="rounded-2xl bg-atelier-ink p-6 text-white sm:p-8"><p className="text-xs font-semibold uppercase tracking-[.25em] text-[#d9a58f]">Qué recibe el cliente</p><h2 id="entregables" className="mt-3 text-2xl font-semibold sm:text-3xl">Del concepto a un proyecto documentado.</h2><div className="mt-7 grid gap-5 md:grid-cols-3"><div className="border-l border-[#d9a58f] pl-4"><h3 className="font-semibold">Planos arquitectónicos</h3><p className="mt-2 text-sm leading-relaxed text-neutral-300">Plantas, cortes, elevaciones, distribución y detalles según el alcance.</p></div><div className="border-l border-[#d9a58f] pl-4"><h3 className="font-semibold">Visualización 3D</h3><p className="mt-2 text-sm leading-relaxed text-neutral-300">Volumetría, fachadas, materiales e interiores para decidir antes de construir.</p></div><div className="border-l border-[#d9a58f] pl-4"><h3 className="font-semibold">Expediente coordinado</h3><p className="mt-2 text-sm leading-relaxed text-neutral-300">Arquitectura y especialidades organizadas para trámites o futura ejecución.</p></div></div></div></section>
+    <ProjectGallery />
     <PublicCallout />
   </>;
 }
