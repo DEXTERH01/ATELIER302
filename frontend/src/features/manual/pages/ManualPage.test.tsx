@@ -34,3 +34,4 @@ describe('manual por rol', () => {
     expect(screen.getByRole('button', { name: /imprimir o guardar pdf/i })).toBeInTheDocument();
   });
 });
+

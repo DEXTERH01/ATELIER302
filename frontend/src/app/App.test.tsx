@@ -64,3 +64,4 @@ describe('rutas y roles', () => {
     expect(screen.getByRole('link', { name: 'Manual de usuario' })).toBeInTheDocument();
   });
 });
+

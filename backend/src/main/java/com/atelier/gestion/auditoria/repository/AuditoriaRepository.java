@@ -40,3 +40,4 @@ public interface AuditoriaRepository extends JpaRepository<Auditoria, Long> {
       @Param("hastaExclusivo") OffsetDateTime hastaExclusivo,
       Pageable pageable);
 }
+

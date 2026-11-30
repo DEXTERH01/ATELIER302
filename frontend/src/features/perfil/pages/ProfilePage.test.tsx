@@ -48,3 +48,4 @@ describe('ProfilePage', () => {
     expect(screen.getByText('Perfil actualizado.')).toBeInTheDocument();
   });
 });
+
