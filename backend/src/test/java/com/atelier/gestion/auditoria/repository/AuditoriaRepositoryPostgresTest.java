@@ -40,7 +40,7 @@ class AuditoriaRepositoryPostgresTest {
   void paginaEventosConFiltrosVaciosYOrdenamientoDelPanel() {
     repository.saveAndFlush(new Auditoria(null, "usuarios", "1", "LOGIN", Map.of("resultado", "OK")));
 
-    var pagina = repository.buscar(null, null, null, null, null,
+    var pagina = repository.buscar("", null, null, null, null,
         PageRequest.of(0, 30, Sort.by(Sort.Order.desc("creadoEn"), Sort.Order.desc("id"))));
 
     assertThat(pagina.getTotalElements()).isEqualTo(1);
