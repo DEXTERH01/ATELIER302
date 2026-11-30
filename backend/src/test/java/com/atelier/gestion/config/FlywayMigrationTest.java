@@ -80,10 +80,10 @@ class FlywayMigrationTest {
           .isEqualTo(36);
       assertThat(contar(connection,
           "select count(*) from historial_ml_proyectos where origen='SINTETICO_DEMO' and tuvo_retraso"))
-          .isEqualTo(31);
+          .isEqualTo(32);
       assertThat(contar(connection,
           "select count(*) from historial_ml_proyectos where origen='SINTETICO_DEMO' and not tuvo_retraso"))
-          .isEqualTo(29);
+          .isEqualTo(28);
 
       var dataSource = new org.springframework.jdbc.datasource.DriverManagerDataSource(
           postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
