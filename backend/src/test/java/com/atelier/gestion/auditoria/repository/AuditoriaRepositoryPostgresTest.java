@@ -22,7 +22,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @Testcontainers(disabledWithoutDocker = true)
 class AuditoriaRepositoryPostgresTest {
   @Container
-  static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
+  static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine")
       .withDatabaseName("atelier_auditoria_test")
       .withUsername("atelier")
       .withPassword("atelier_test");
