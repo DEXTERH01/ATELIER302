@@ -234,7 +234,7 @@ function Tendencia({ puntos, disponible, cargando, r2 }: { puntos: PuntoMensual[
         <span className="inline-flex items-center gap-2"><span className="size-3 rounded-sm border border-dashed border-amber-600 bg-amber-200" aria-hidden="true" />Estimación</span>
         <span className="text-neutral-500">Solicitudes por mes</span>
       </div>
-      <svg viewBox="0 0 670 250" className="mt-2 h-56 w-full" role="img" aria-label="Gráfico de barras con solicitudes históricas y estimadas; el tramo ámbar representa los próximos tres meses">
+      <svg viewBox="0 0 670 250" className="mt-2 h-56 w-full" role="img" aria-label="Tendencia de solicitudes: gráfico de barras con histórico y estimaciones; el tramo ámbar representa los próximos tres meses">
         {inicioEstimacion !== null && <rect x={inicioEstimacion} y={arriba} width={Math.max(0, derecha - inicioEstimacion + 8)} height={abajo - arriba} rx="8" fill="#fff8eb" />}
         {marcas.map((marca) => {
           const y = abajo - (marca / maxEscala) * alto;
