@@ -12,25 +12,25 @@ public interface AuditoriaRepository extends JpaRepository<Auditoria, Long> {
   @Query(value = """
       select a from Auditoria a
       left join fetch a.usuario u
-      where (:accion is null or a.accion = :accion)
-        and (:recurso is null or a.tablaAfectada = :recurso)
-        and (:desde is null or a.creadoEn >= :desde)
-        and (:hastaExclusivo is null or a.creadoEn < :hastaExclusivo)
-        and (:q is null or lower(concat(
+      where (:accion = '' or a.accion = :accion)
+        and (:recurso = '' or a.tablaAfectada = :recurso)
+        and a.creadoEn >= :desde
+        and a.creadoEn < :hastaExclusivo
+        and (:q = '' or lower(concat(
           coalesce(u.nombres, ''), ' ', coalesce(u.apellidos, ''), ' ',
           coalesce(u.correo, ''), ' ', a.tablaAfectada, ' ', coalesce(a.idRegistro, '')
-        )) like concat('%', lower(:q), '%'))
+        )) like concat('%', :q, '%'))
       """, countQuery = """
       select count(a) from Auditoria a
       left join a.usuario u
-      where (:accion is null or a.accion = :accion)
-        and (:recurso is null or a.tablaAfectada = :recurso)
-        and (:desde is null or a.creadoEn >= :desde)
-        and (:hastaExclusivo is null or a.creadoEn < :hastaExclusivo)
-        and (:q is null or lower(concat(
+      where (:accion = '' or a.accion = :accion)
+        and (:recurso = '' or a.tablaAfectada = :recurso)
+        and a.creadoEn >= :desde
+        and a.creadoEn < :hastaExclusivo
+        and (:q = '' or lower(concat(
           coalesce(u.nombres, ''), ' ', coalesce(u.apellidos, ''), ' ',
           coalesce(u.correo, ''), ' ', a.tablaAfectada, ' ', coalesce(a.idRegistro, '')
-        )) like concat('%', lower(:q), '%'))
+        )) like concat('%', :q, '%'))
       """)
   Page<Auditoria> buscar(
       @Param("q") String q,

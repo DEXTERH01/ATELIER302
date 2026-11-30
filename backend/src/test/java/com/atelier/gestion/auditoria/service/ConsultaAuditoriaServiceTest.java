@@ -31,7 +31,7 @@ class ConsultaAuditoriaServiceTest {
     when(evento.getAccion()).thenReturn("LOGIN");
     when(evento.getDetalle()).thenReturn(Map.of("resultado", "EXITOSO"));
     when(evento.getCreadoEn()).thenReturn(OffsetDateTime.of(2026, 11, 29, 15, 0, 0, 0, ZoneOffset.UTC));
-    when(repository.buscar(eq("Alexandra"), eq("LOGIN"), eq("usuarios"),
+    when(repository.buscar(eq("alexandra"), eq("LOGIN"), eq("usuarios"),
         eq(OffsetDateTime.parse("2026-11-29T00:00:00-05:00")),
         eq(OffsetDateTime.parse("2026-12-01T00:00:00-05:00")), org.mockito.ArgumentMatchers.any(Pageable.class)))
         .thenReturn(new PageImpl<>(java.util.List.of(evento)));
@@ -41,7 +41,7 @@ class ConsultaAuditoriaServiceTest {
 
     assertEquals(1, resultado.totalElementos());
     assertEquals("Sistema", resultado.contenido().getFirst().usuario());
-    verify(repository).buscar(eq("Alexandra"), eq("LOGIN"), eq("usuarios"),
+    verify(repository).buscar(eq("alexandra"), eq("LOGIN"), eq("usuarios"),
         eq(OffsetDateTime.parse("2026-11-29T00:00:00-05:00")),
         eq(OffsetDateTime.parse("2026-12-01T00:00:00-05:00")), org.mockito.ArgumentMatchers.any(Pageable.class));
   }
