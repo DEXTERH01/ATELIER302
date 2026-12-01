@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Building2, CheckCircle2, ClipboardList, FileArchive, FlaskConical, History, Landmark, PenTool, Trash2, UsersRound } from 'lucide-react';
+import { ArrowLeft, Building2, CheckCircle2, ClipboardList, FileArchive, FlaskConical, History, Landmark, PenTool, Pencil, Trash2, UsersRound } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PageHeader } from '../../../components/layout/PageHeader';
@@ -14,6 +14,8 @@ import { StudiesPanel } from '../../estudios/components/StudiesPanel';
 import { DocumentsPanel } from '../../expedientes/components/DocumentsPanel';
 import { ProposalsPanel } from '../../propuestas';
 import { ProceduresPanel } from '../../tramites';
+import { listarEmpleados } from '../../../lib/api/directories';
+import { errorMessage } from '../../../lib/api/errorMessage';
 
 const campo = 'rounded-lg border border-atelier-stone bg-white px-3 py-2.5';
 const fechaHora = new Intl.DateTimeFormat('es-PE', {
@@ -26,6 +28,7 @@ export function ProjectDetailPage() {
   const { usuario } = useAuth();
   const qc = useQueryClient();
   const [tab, setTab] = useState<'requerimientos' | 'comercial' | 'equipo' | 'estudios' | 'propuestas' | 'documentos' | 'tramites' | 'historial'>('requerimientos');
+  const [editando, setEditando] = useState(false);
   const proyecto = useQuery({ queryKey: ['proyecto', id], queryFn: () => api.obtener(id), enabled: !!id });
   const requisitos = useQuery({
     queryKey: ['proyecto', id, 'requerimientos'],
@@ -60,6 +63,19 @@ export function ProjectDetailPage() {
     onSuccess: async () => qc.invalidateQueries({ queryKey: ['proyecto', id, 'requerimientos'] }),
   });
   const gestor = usuario?.rol === 'ADMINISTRADOR' || usuario?.rol === 'ENCARGADO';
+  const empleados = useQuery({
+    queryKey: ['empleados', 'selector-proyecto'],
+    queryFn: () => listarEmpleados(),
+    enabled: gestor && editando,
+  });
+  const actualizarProyecto = useMutation({
+    mutationFn: (input: api.ProyectoInput) => api.actualizar(id, input),
+    onSuccess: async () => {
+      setEditando(false);
+      await invalidar();
+      await qc.invalidateQueries({ queryKey: ['proyectos'] });
+    },
+  });
   const editable =
     gestor ||
     (usuario?.rol === 'CLIENTE' &&
@@ -84,6 +100,20 @@ export function ProjectDetailPage() {
       comentario: String(f.get('comentario') || '') || undefined,
     });
   }
+  function guardarProyecto(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    actualizarProyecto.mutate({
+      encargadoId: String(f.get('encargadoId') || '') || undefined,
+      nombre: String(f.get('nombre')),
+      descripcion: String(f.get('descripcion') || '') || undefined,
+      tipoProyecto: String(f.get('tipoProyecto')),
+      ubicacion: String(f.get('ubicacion') || '') || undefined,
+      areaTerreno: f.get('areaTerreno') ? Number(f.get('areaTerreno')) : undefined,
+      requiereTramitePublico: f.get('requiereTramitePublico') === 'on',
+      fechaFinEstimada: String(f.get('fechaFinEstimada') || '') || undefined,
+    });
+  }
   if (proyecto.isPending) return <p className="p-9">Cargando proyecto…</p>;
   if (!proyecto.data) return <p className="p-9 text-red-700">No fue posible cargar el proyecto.</p>;
   const p = proyecto.data;
@@ -104,7 +134,18 @@ export function ProjectDetailPage() {
           <article className="rounded-xl border border-atelier-stone bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <StatusBadge estado={p.estado} />
-              <span className="text-sm text-neutral-500">Solicitud: {p.fechaSolicitud}</span>
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-neutral-500">Solicitud: {p.fechaSolicitud}</span>
+                {gestor && (
+                  <button
+                    type="button"
+                    onClick={() => { actualizarProyecto.reset(); setEditando((valor) => !valor); }}
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-atelier-accent"
+                  >
+                    <Pencil size={15} /> {editando ? 'Cancelar edición' : 'Editar y asignar encargado'}
+                  </button>
+                )}
+              </div>
             </div>
             <dl className="mt-6 grid gap-5 sm:grid-cols-2">
               <Dato label="Cliente" value={p.cliente} />
@@ -116,6 +157,54 @@ export function ProjectDetailPage() {
             </dl>
             {p.descripcion && (
               <p className="mt-6 border-t border-atelier-stone pt-5 text-neutral-700">{p.descripcion}</p>
+            )}
+            {gestor && editando && (
+              <form onSubmit={guardarProyecto} className="mt-6 grid gap-3 border-t border-atelier-stone pt-5 sm:grid-cols-2">
+                <h2 className="font-semibold sm:col-span-2">Datos y responsable del proyecto</h2>
+                <label className="grid gap-1 text-sm font-medium">
+                  Encargado
+                  <select name="encargadoId" defaultValue={p.encargadoId ?? ''} className={campo}>
+                    <option value="">Sin asignar</option>
+                    {empleados.data?.contenido.map((empleado) => (
+                      <option key={empleado.id} value={empleado.id}>{empleado.nombreCompleto} · {empleado.cargo}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Nombre
+                  <input name="nombre" required maxLength={180} defaultValue={p.nombre} className={campo} />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Tipo de proyecto
+                  <input name="tipoProyecto" required maxLength={60} defaultValue={p.tipoProyecto} className={campo} />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Ubicación
+                  <input name="ubicacion" maxLength={250} defaultValue={p.ubicacion ?? ''} className={campo} />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Área del terreno (m²)
+                  <input name="areaTerreno" type="number" min="0.01" step="0.01" defaultValue={p.areaTerreno ?? ''} className={campo} />
+                </label>
+                <label className="grid gap-1 text-sm font-medium">
+                  Fecha estimada
+                  <input name="fechaFinEstimada" type="date" defaultValue={p.fechaFinEstimada ?? ''} className={campo} />
+                </label>
+                <label className="flex items-center gap-2 rounded-lg bg-atelier-paper px-3 py-3 text-sm">
+                  <input name="requiereTramitePublico" type="checkbox" defaultChecked={p.requiereTramitePublico} />
+                  Requiere trámite público
+                </label>
+                <label className="grid gap-1 text-sm sm:col-span-2">
+                  Descripción
+                  <textarea name="descripcion" rows={3} maxLength={5000} defaultValue={p.descripcion ?? ''} className={campo} />
+                </label>
+                {actualizarProyecto.isError && (
+                  <p role="alert" className="text-sm text-red-700 sm:col-span-2">{errorMessage(actualizarProyecto.error)}</p>
+                )}
+                <button disabled={actualizarProyecto.isPending} className="rounded-lg bg-atelier-ink px-4 py-2.5 font-semibold text-white sm:col-span-2 disabled:opacity-60">
+                  {actualizarProyecto.isPending ? 'Guardando…' : 'Guardar cambios'}
+                </button>
+              </form>
             )}
           </article>
           <div className="mt-6 flex gap-1 overflow-x-auto border-b border-atelier-stone whitespace-nowrap">
@@ -292,7 +381,7 @@ export function ProjectDetailPage() {
               className="sticky top-5 grid gap-3 rounded-xl border border-atelier-stone bg-white p-5"
             >
               <h2 className="text-lg font-semibold">Cambiar estado</h2>
-              <select name="estado" className={campo}>
+              <select name="estado" className={campo} onChange={() => transicion.reset()}>
                 {siguientes.map((e) => (
                   <option key={e} value={e}>
                     {estadoEtiquetas[e]}
@@ -307,7 +396,7 @@ export function ProjectDetailPage() {
               />
               {transicion.isError && (
                 <p role="alert" className="text-sm text-red-700">
-                  La transición no está permitida o existen requisitos pendientes.
+                  {errorMessage(transicion.error)}
                 </p>
               )}
               <button

@@ -27,6 +27,9 @@ export async function obtener(id: string) {
 export async function crear(input: ProyectoInput) {
   return (await api.post<Proyecto>('/proyectos', input)).data;
 }
+export async function actualizar(id: string, input: ProyectoInput) {
+  return (await api.patch<Proyecto>(`/proyectos/${id}`, input)).data;
+}
 export async function transicionar(id: string, estado: EstadoProyecto, comentario?: string) {
   return (await api.post<Proyecto>(`/proyectos/${id}/transiciones`, { estado, comentario })).data;
 }
