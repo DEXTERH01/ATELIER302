@@ -55,3 +55,4 @@ class ConsultaAuditoriaServiceTest {
             LocalDate.of(2026, 12, 1), LocalDate.of(2026, 11, 1)));
   }
 }
+

@@ -23,7 +23,6 @@ import { listar as listarProyectos } from '../../proyectos/api/proyectosApi';
 import type { DashboardResumen, EstadoProyecto, Proyecto } from '../../../types/domain';
 
 const moneda = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', maximumFractionDigits: 0 });
-const mes = new Intl.DateTimeFormat('es-PE', { month: 'short', timeZone: 'UTC' });
 
 export function DashboardPage() {
   const { usuario } = useAuth();
@@ -208,22 +207,58 @@ function Leyenda({ color, label, value }: { color: string; label: string; value:
 }
 
 function Tendencia({ puntos, disponible, cargando, r2 }: { puntos: PuntoMensual[]; disponible: boolean; cargando: boolean; r2: number | null }) {
-  const max = Math.max(1, ...puntos.map((p) => p.solicitudes));
-  const coordenadas = puntos.map((p, index) => ({ p, x: puntos.length <= 1 ? 20 : 20 + index * (560 / (puntos.length - 1)), y: 145 - (p.solicitudes / max) * 115 }));
+  const maximoObservado = Math.max(1, ...puntos.map((p) => p.solicitudes));
+  const maxEscala = Math.max(5, Math.ceil(maximoObservado / 5) * 5);
+  const izquierda = 48;
+  const derecha = 650;
+  const arriba = 24;
+  const abajo = 190;
+  const alto = abajo - arriba;
+  const paso = puntos.length ? (derecha - izquierda) / puntos.length : 0;
+  const anchoBarra = Math.min(25, Math.max(10, paso * 0.56));
+  const coordenadas = puntos.map((p, index) => {
+    const centro = izquierda + paso * (index + 0.5);
+    const y = abajo - (p.solicitudes / maxEscala) * alto;
+    const fecha = new Date(`${p.periodo}T00:00:00Z`);
+    const etiquetaMes = new Intl.DateTimeFormat('es-PE', { month: 'short', timeZone: 'UTC' }).format(fecha).replace('.', '');
+    return { p, centro, y, etiquetaMes };
+  });
   const primerEstimado = puntos.findIndex((p) => p.estimado);
-  const historico = coordenadas.slice(0, primerEstimado < 0 ? coordenadas.length : primerEstimado).map(({ x, y }) => `${x},${y}`).join(' ');
-  const estimado = (primerEstimado < 0 ? [] : coordenadas.slice(Math.max(0, primerEstimado - 1))).map(({ x, y }) => `${x},${y}`).join(' ');
+  const inicioEstimacion = primerEstimado < 0 ? null : izquierda + paso * primerEstimado;
+  const marcas = [0, Math.round(maxEscala / 2), maxEscala];
   return <article className="rounded-2xl border border-atelier-stone bg-white p-5 shadow-sm sm:p-6">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-semibold text-atelier-accent">Tendencia y proyección</p><h2 className="text-xl font-semibold">Solicitudes mensuales</h2></div>{r2 !== null && <span className="rounded-full bg-neutral-100 px-3 py-1 text-sm font-semibold">R² {Math.round(r2 * 100)}%</span>}</div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-semibold text-atelier-accent">Tendencia y proyección</p><h2 className="text-xl font-semibold">Solicitudes mensuales</h2><p className="mt-1 text-sm text-neutral-500">Histórico y estimación para los próximos 3 meses</p></div>{r2 !== null && <span className="rounded-full bg-neutral-100 px-3 py-1 text-sm font-semibold" title="R² resume qué tanto se ajusta el modelo a las variaciones del historial">Ajuste histórico · R² {Math.round(r2 * 100)}%</span>}</div>
     {cargando ? <p className="mt-12 text-center text-neutral-500">Calculando tendencia…</p> : !disponible || puntos.length === 0 ? <p className="mt-12 text-center text-neutral-500">Aún no existe historia suficiente para proyectar.</p> : <>
-      <svg viewBox="0 0 600 170" className="mt-5 h-48 w-full" role="img" aria-label="Tendencia de solicitudes históricas y proyectadas">
-        {[30, 68, 106, 145].map((y) => <line key={y} x1="20" x2="580" y1={y} y2={y} stroke="#e5e0d8" strokeWidth="1" />)}
-        <polyline points={historico} fill="none" stroke="#8c4f36" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        {estimado && <polyline points={estimado} fill="none" stroke="#d38b22" strokeWidth="4" strokeDasharray="8 7" strokeLinecap="round" strokeLinejoin="round" />}
-        {coordenadas.map(({ p, x, y }) => <circle key={p.periodo} cx={x} cy={y} r="4" fill={p.estimado ? '#d38b22' : '#8c4f36'} />)}
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-neutral-600" aria-label="Leyenda del gráfico">
+        <span className="inline-flex items-center gap-2"><span className="size-3 rounded-sm bg-[#8c4f36]" aria-hidden="true" />Histórico</span>
+        <span className="inline-flex items-center gap-2"><span className="size-3 rounded-sm border border-dashed border-amber-600 bg-amber-200" aria-hidden="true" />Estimación</span>
+        <span className="text-neutral-500">Solicitudes por mes</span>
+      </div>
+      <svg viewBox="0 0 670 250" className="mt-2 h-56 w-full" role="img" aria-label="Tendencia de solicitudes: gráfico de barras con histórico y estimaciones; el tramo ámbar representa los próximos tres meses">
+        {inicioEstimacion !== null && <rect x={inicioEstimacion} y={arriba} width={Math.max(0, derecha - inicioEstimacion + 8)} height={abajo - arriba} rx="8" fill="#fff8eb" />}
+        {marcas.map((marca) => {
+          const y = abajo - (marca / maxEscala) * alto;
+          return <g key={marca}>
+            <line x1={izquierda} x2={derecha} y1={y} y2={y} stroke={marca === 0 ? '#bdb5aa' : '#e9e3da'} strokeWidth="1" />
+            <text x={izquierda - 9} y={y + 4} textAnchor="end" fill="#716b64" fontSize="11">{marca}</text>
+          </g>;
+        })}
+        {inicioEstimacion !== null && <line x1={inicioEstimacion} x2={inicioEstimacion} y1={arriba} y2={abajo} stroke="#d38b22" strokeDasharray="4 5" strokeWidth="1.5" />}
+        {coordenadas.map(({ p, centro, y, etiquetaMes }) => {
+          const estimado = p.estimado;
+          const altura = Math.max(0, abajo - y);
+          const valorY = Math.max(arriba - 1, y - 7);
+          const etiquetaFecha = new Intl.DateTimeFormat('es-PE', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${p.periodo}T00:00:00Z`));
+          return <g key={p.periodo}>
+            <title>{`${estimado ? 'Estimación' : 'Histórico'} · ${etiquetaFecha}: ${p.solicitudes} solicitudes`}</title>
+            <rect x={centro - anchoBarra / 2} y={y} width={anchoBarra} height={altura} rx="4" fill={estimado ? '#f6d28b' : '#8c4f36'} stroke={estimado ? '#c57915' : 'none'} strokeWidth="1.5" strokeDasharray={estimado ? '3 2' : undefined} />
+            <text x={centro} y={valorY} textAnchor="middle" fill={estimado ? '#8a510c' : '#5c3628'} fontSize="11" fontWeight="600">{p.solicitudes}</text>
+            <text x={centro} y={abajo + 20} textAnchor="middle" fill={estimado ? '#8a510c' : '#716b64'} fontSize="10">{etiquetaMes}</text>
+          </g>;
+        })}
       </svg>
-      <div className="flex justify-between text-sm text-neutral-500"><span>{mes.format(new Date(`${puntos[0].periodo}T00:00:00Z`))}</span><span className="font-medium text-amber-700">Proyección a 3 meses</span><span>{mes.format(new Date(`${puntos.at(-1)!.periodo}T00:00:00Z`))}</span></div>
-      <p className="mt-3 text-sm text-neutral-500">R² describe el ajuste sobre el historial; la proyección es orientativa, no una garantía de ingresos o demanda.</p>
+      <div className="flex flex-wrap justify-between gap-2 text-sm text-neutral-600"><span><strong className="text-atelier-ink">{puntos.filter((p) => !p.estimado).length}</strong> meses observados</span><span className="font-medium text-amber-800">{puntos.filter((p) => p.estimado).length} meses estimados</span></div>
+      <p className="mt-3 text-sm leading-5 text-neutral-500">El modelo usa una regresión lineal; si el historial no muestra una tendencia clara, las estimaciones pueden repetirse. R² indica qué tan bien se ajusta al historial y la proyección es orientativa.</p>
     </>}
   </article>;
 }

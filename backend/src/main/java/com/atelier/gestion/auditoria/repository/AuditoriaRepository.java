@@ -41,3 +41,4 @@ public interface AuditoriaRepository extends JpaRepository<Auditoria, Long> {
       Pageable pageable);
 }
 
+

@@ -53,3 +53,4 @@ public class ConsultaAuditoriaService {
         a.getAccion(), a.getDetalle(), a.getCreadoEn());
   }
 }
+
