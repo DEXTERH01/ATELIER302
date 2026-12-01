@@ -262,7 +262,6 @@ function Tendencia({ puntos, disponible, cargando, r2 }: { puntos: PuntoMensual[
     </>}
   </article>;
 }
-
 function Riesgos({ proyectos, cargando, disponible }: { proyectos: RiesgoProyecto[]; cargando: boolean; disponible: boolean }) {
   const ordenados = [...proyectos].sort((a, b) => b.probabilidad - a.probabilidad).slice(0, 5);
   return <article className="rounded-2xl border border-atelier-stone bg-white p-5 shadow-sm sm:p-6">
