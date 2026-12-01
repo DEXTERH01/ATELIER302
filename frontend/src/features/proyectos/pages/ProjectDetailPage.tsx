@@ -381,10 +381,16 @@ export function ProjectDetailPage() {
               className="sticky top-5 grid gap-3 rounded-xl border border-atelier-stone bg-white p-5"
             >
               <h2 className="text-lg font-semibold">Cambiar estado</h2>
+              {['SOLICITUD_REGISTRADA', 'DATOS_INCOMPLETOS'].includes(p.estado) && (
+                <p className="text-sm text-neutral-600">
+                  Para aceptar la solicitud, completa los requerimientos obligatorios y selecciona
+                  <strong> Aceptar solicitud y cotizar</strong>.
+                </p>
+              )}
               <select name="estado" className={campo} onChange={() => transicion.reset()}>
                 {siguientes.map((e) => (
                   <option key={e} value={e}>
-                    {estadoEtiquetas[e]}
+                    {e === 'EN_COTIZACION' ? 'Aceptar solicitud y cotizar' : estadoEtiquetas[e]}
                   </option>
                 ))}
               </select>
