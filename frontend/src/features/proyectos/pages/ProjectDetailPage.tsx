@@ -56,7 +56,10 @@ export function ProjectDetailPage() {
   const actualizarReq = useMutation({
     mutationFn: ({ reqId, input }: { reqId: string; input: api.RequerimientoInput }) =>
       api.actualizarRequerimiento(reqId, input),
-    onSuccess: async () => qc.invalidateQueries({ queryKey: ['proyecto', id, 'requerimientos'] }),
+    onSuccess: async () => {
+      transicion.reset();
+      await qc.invalidateQueries({ queryKey: ['proyecto', id, 'requerimientos'] });
+    },
   });
   const eliminarReq = useMutation({
     mutationFn: api.eliminarRequerimiento,
@@ -278,11 +281,12 @@ export function ProjectDetailPage() {
                     onClick={() =>
                       actualizarReq.mutate({ reqId: r.id, input: { ...r, completado: !r.completado } })
                     }
-                    className="text-atelier-accent disabled:opacity-40"
+                    className={`inline-flex min-w-36 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-40 ${r.completado ? 'border-emerald-300 bg-emerald-50 text-emerald-700' : 'border-amber-300 bg-amber-50 text-amber-900'}`}
                   >
                     <CheckCircle2
                       className={r.completado ? 'fill-emerald-100 text-emerald-700' : 'text-neutral-400'}
                     />
+                    {r.completado ? 'Completado' : 'Marcar completo'}
                   </button>
                   <div className="flex-1">
                     <div className="flex flex-wrap gap-2">
